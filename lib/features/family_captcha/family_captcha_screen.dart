@@ -173,6 +173,26 @@ class _FamilyCaptchaScreenState extends State<FamilyCaptchaScreen> {
 
   Widget _main() {
     final play = _phase != _Phase.intro;
+    if (!play) {
+      // Intro: todo centrado, sin dejar media pantalla vacía.
+      return Column(
+        children: [
+          Expanded(
+            flex: 5,
+            child: Narrator(
+              key: const ValueKey('intro'),
+              lines: S.captchaIntro,
+              size: 40,
+              onDone: () => setState(() => _phase = _Phase.play),
+            ),
+          ),
+          const Expanded(
+            flex: 5,
+            child: Center(child: FittedBox(child: _SecurityEmblem())),
+          ),
+        ],
+      );
+    }
     return Row(
       children: [
         Expanded(
