@@ -117,7 +117,7 @@ class S {
     '🎵 Detectando niveles de K-pop…',
     '🍫 Encontrando restos de Nutella…',
     '⚠️ ¡Demasiados pensamientos sobre Roblox!',
-    '🟢 Resultado: el más guapo del mundo es… ¡OSMANY! 😎',
+    '🟢 ¡Detector de mentiras activado!',
   ];
   static const scanHold = 'Mira fijamente a la pantalla 👀';
   static const start = 'COMENZAR';
