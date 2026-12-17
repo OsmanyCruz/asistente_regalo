@@ -117,26 +117,24 @@ class _BounceButtonState extends State<BounceButton>
                 constraints: BoxConstraints(
                   minWidth: context.s(widget.minWidth),
                 ),
-                child: IntrinsicWidth(
-                  child: Container(
-                    height: h + depth,
-                    decoration: BoxDecoration(
-                      borderRadius: radius,
-                      color: dark,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.35),
-                          blurRadius: 14,
-                          offset: Offset(0, depth * 0.9),
-                        ),
-                      ],
-                    ),
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          top: depth * p,
+                child: Container(
+                  height: h + depth,
+                  decoration: BoxDecoration(
+                    borderRadius: radius,
+                    color: dark,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.35),
+                        blurRadius: 14,
+                        offset: Offset(0, depth * 0.9),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.only(top: depth * p),
+                        child: SizedBox(
                           height: h,
                           child: Container(
                             decoration: BoxDecoration(
@@ -177,23 +175,23 @@ class _BounceButtonState extends State<BounceButton>
                             ),
                           ),
                         ),
-                        // brillo superior
-                        Positioned(
-                          left: h * 0.3,
-                          right: h * 0.3,
-                          top: depth * p + h * 0.07,
-                          height: h * 0.14,
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(h),
-                                color: Colors.white.withValues(alpha: 0.28),
-                              ),
+                      ),
+                      // brillo superior
+                      Positioned(
+                        left: h * 0.3,
+                        right: h * 0.3,
+                        top: depth * p + h * 0.07,
+                        height: h * 0.14,
+                        child: IgnorePointer(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(h),
+                              color: Colors.white.withValues(alpha: 0.28),
                             ),
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),

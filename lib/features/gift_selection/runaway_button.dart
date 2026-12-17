@@ -73,7 +73,12 @@ class RunawayArena extends StatefulWidget {
     required this.onOsmany,
     required this.onEscape,
     this.random,
+    this.anchor,
   });
+
+  /// Zona (en coordenadas de esta capa) donde se apilan los botones; si es null
+  /// se usa toda la capa.
+  final Rect? anchor;
 
   final RunawayLogic logic;
   final VoidCallback onMe;
@@ -102,69 +107,89 @@ class _RunawayArenaState extends State<RunawayArena> {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final bh = context.s(76) * 1.12;
-      final bw = math.min(box.maxWidth * 0.42, context.s(440));
+      final anchor = widget.anchor ?? (Offset.zero & box.biggest);
+      final bw = math.min(anchor.width * 0.42, context.s(440));
       final btn = Size(bw, bh);
-      final gap = math.max(8.0, (box.maxHeight - bh * 3) / 2);
+      final gap = math.max(8.0, (anchor.height - bh * 3) / 2);
       final row = bh + gap;
-      final home = Offset(0, 0);
-      final momRect = Offset(0, row) & btn;
-      final osmRect = Offset(0, row * 2) & btn;
+      final home = anchor.topLeft;
+      final momRect = anchor.topLeft.translate(0, row) & btn;
+      final osmRect = anchor.topLeft.translate(0, row * 2) & btn;
+      // Zona por la que puede huir: toda la pantalla bajo el cuadro de texto.
+      final roam = widget.anchor == null
+          ? anchor
+          : Rect.fromLTRB(8, anchor.top, box.maxWidth - 8, box.maxHeight - 8);
       _pos ??= home;
       final pos = _pos!;
 
-      void flee(bool hover) {
+      void flee(bool hover, [Offset? cursor]) {
         if (hover && _cooldown?.isActive == true) return;
         final idx = widget.logic.onPointerDown();
         _fled = idx != null;
         if (idx == null) return;
-        _cooldown = Timer(const Duration(milliseconds: 450), () {});
-        final next = pickSafeSpot(
-          arena: box.biggest,
-          button: btn,
-          avoid: [momRect, osmRect],
-          current: pos,
-          rnd: _rnd,
-        );
+        _cooldown = Timer(const Duration(milliseconds: 260), () {});
+        final r = context.s(230);
+        final avoid = <Rect>[
+          momRect.shift(-roam.topLeft),
+          osmRect.shift(-roam.topLeft),
+          if (cursor != null)
+            Rect.fromCircle(center: cursor - roam.topLeft, radius: r),
+        ];
+        final next =
+            pickSafeSpot(
+              arena: roam.size,
+              button: btn,
+              avoid: avoid,
+              current: pos - roam.topLeft,
+              rnd: _rnd,
+            ) +
+            roam.topLeft;
         setState(() => _pos = next);
         AudioService.instance.sfx(Sfx.escape);
         AudioService.instance.sfx(Sfx.bounce, volume: 0.6);
         widget.onEscape(idx);
       }
 
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: momRect.left,
-            top: momRect.top,
-            width: bw,
-            child: BounceButton(
-              label: '👩 A mi mamá',
-              color: AppColors.magic,
-              onTap: widget.onMom,
+      return MouseRegion(
+        hitTestBehavior: HitTestBehavior.translucent,
+        // Ratón: huye mucho antes de que llegue el cursor.
+        onHover: (e) {
+          if (e.kind != PointerDeviceKind.mouse || widget.logic.canSelect) {
+            return;
+          }
+          final zone = (pos & btn).inflate(context.s(190));
+          if (zone.contains(e.localPosition)) flee(true, e.localPosition);
+        },
+        child: Stack(
+          clipBehavior: Clip.none,
+          fit: StackFit.expand,
+          children: [
+            Positioned(
+              left: momRect.left,
+              top: momRect.top,
+              width: bw,
+              child: BounceButton(
+                label: '👩 A mi mamá',
+                color: AppColors.magic,
+                onTap: widget.onMom,
+              ),
             ),
-          ),
-          Positioned(
-            left: osmRect.left,
-            top: osmRect.top,
-            width: bw,
-            child: BounceButton(
-              label: '😎 A Osmany',
-              color: AppColors.green,
-              onTap: widget.onOsmany,
+            Positioned(
+              left: osmRect.left,
+              top: osmRect.top,
+              width: bw,
+              child: BounceButton(
+                label: '😎 A Osmany',
+                color: AppColors.green,
+                onTap: widget.onOsmany,
+              ),
             ),
-          ),
-          AnimatedPositioned(
-            duration: DevConfig.dur(520),
-            curve: Curves.easeOutBack,
-            left: pos.dx,
-            top: pos.dy,
-            width: bw,
-            child: MouseRegion(
-              // Web/escritorio: el botón escapa del cursor al acercarse.
-              onEnter: (e) {
-                if (e.kind == PointerDeviceKind.mouse) flee(true);
-              },
+            AnimatedPositioned(
+              duration: DevConfig.dur(380),
+              curve: Curves.easeOutCubic,
+              left: pos.dx,
+              top: pos.dy,
+              width: bw,
               child: Listener(
                 behavior: HitTestBehavior.opaque,
                 onPointerDown: (e) {
@@ -189,8 +214,8 @@ class _RunawayArenaState extends State<RunawayArena> {
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       );
     },
   );

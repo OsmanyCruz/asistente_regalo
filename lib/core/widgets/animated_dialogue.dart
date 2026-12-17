@@ -63,7 +63,7 @@ class Narrator extends StatefulWidget {
     this.onLine,
     this.size = 34,
     this.extraHold = const {},
-    this.autoAdvance = true,
+    this.autoAdvance = false,
     this.panel = true,
     this.bold = false,
   });
