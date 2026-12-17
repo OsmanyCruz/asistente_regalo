@@ -4,7 +4,6 @@ Experiencia navideña interactiva en Flutter (Android y web).
 
 - `flutter run` — ejecutar
 - `flutter test` / `flutter analyze` — pruebas y análisis
-- `flutter build apk --release` — APK de Android
 - `flutter build web --release` — versión web
 
 ## Despliegue
