@@ -1,7 +1,7 @@
 import 'package:flutter/painting.dart';
 
 /// Personas que pueden aparecer en una foto.
-enum Person { agustina, osmany, mama }
+enum Person { agustina, osmany, mama, famoso }
 
 /// Configuración de una foto del CAPTCHA familiar.
 ///
@@ -24,11 +24,14 @@ class FamilyPhoto {
 }
 
 /// Orden = posición inicial en la cuadrícula 3x3.
+///
+/// Fotos de Osmany (las correctas): osmany_01 … osmany_05.
+/// Fotos de famosos (señuelos): famoso_01 … famoso_04.
 const List<FamilyPhoto> familyPhotos = [
   FamilyPhoto(
     id: 'foto1',
-    path: 'assets/images/family/agustina_01.webp',
-    people: {Person.agustina},
+    path: 'assets/images/family/famoso_01.webp',
+    people: {Person.famoso},
   ),
   FamilyPhoto(
     id: 'foto2',
@@ -37,37 +40,37 @@ const List<FamilyPhoto> familyPhotos = [
   ),
   FamilyPhoto(
     id: 'foto3',
-    path: 'assets/images/family/mama_01.webp',
-    people: {Person.mama},
+    path: 'assets/images/family/famoso_02.webp',
+    people: {Person.famoso},
   ),
   FamilyPhoto(
     id: 'foto4',
-    path: 'assets/images/family/mama_agustina.webp',
-    people: {Person.mama, Person.agustina},
+    path: 'assets/images/family/famoso_03.webp',
+    people: {Person.famoso},
   ),
   FamilyPhoto(
     id: 'foto5',
-    path: 'assets/images/family/familia_01.webp',
-    people: {Person.agustina, Person.mama, Person.osmany},
-  ),
-  FamilyPhoto(
-    id: 'foto6',
-    path: 'assets/images/family/osmany_agustina.webp',
-    people: {Person.osmany, Person.agustina},
-  ),
-  FamilyPhoto(
-    id: 'foto7',
     path: 'assets/images/family/osmany_02.webp',
     people: {Person.osmany},
   ),
   FamilyPhoto(
+    id: 'foto6',
+    path: 'assets/images/family/osmany_03.webp',
+    people: {Person.osmany},
+  ),
+  FamilyPhoto(
+    id: 'foto7',
+    path: 'assets/images/family/osmany_04.webp',
+    people: {Person.osmany},
+  ),
+  FamilyPhoto(
     id: 'foto8',
-    path: 'assets/images/family/mama_osmany.webp',
-    people: {Person.mama, Person.osmany},
+    path: 'assets/images/family/osmany_05.webp',
+    people: {Person.osmany},
   ),
   FamilyPhoto(
     id: 'foto9',
-    path: 'assets/images/family/agustina_02.webp',
-    people: {Person.agustina},
+    path: 'assets/images/family/famoso_04.webp',
+    people: {Person.famoso},
   ),
 ];

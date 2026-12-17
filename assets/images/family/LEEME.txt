@@ -1,1 +1,6 @@
-Coloca aquí las 9 fotos familiares (ver lib/features/family_captcha/family_photos_config.dart).
+Fotos del CAPTCHA (formato .webp, ver lib/features/family_captcha/family_photos_config.dart):
+
+Correctas (Osmany):  osmany_01 ... osmany_05
+Señuelos (famosos):  famoso_01 ... famoso_04
+
+Mientras no existan, la app muestra avatares temporales.

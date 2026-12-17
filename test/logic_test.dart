@@ -75,11 +75,11 @@ void main() {
     });
 
     test('solo Agustina, solo mamá, todas, incompleta y vacía', () {
-      expect(sel(['foto1', 'foto9']).verify(), CaptchaResult.onlyAgustina);
-      expect(sel(['foto3']).verify(), CaptchaResult.onlyMama);
+      expect(sel(['foto1', 'foto9']).verify(), CaptchaResult.wrong);
+      expect(sel(['foto3']).verify(), CaptchaResult.wrong);
       expect(sel(familyPhotoIds()).verify(), CaptchaResult.all);
       expect(sel(['foto2', 'foto7']).verify(), CaptchaResult.incomplete);
-      expect(sel(['foto2', 'foto1']).verify(), CaptchaResult.incomplete);
+      expect(sel(['foto2', 'foto1']).verify(), CaptchaResult.wrong);
       expect(sel([]).verify(), CaptchaResult.empty);
     });
 

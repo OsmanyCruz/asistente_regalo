@@ -65,13 +65,8 @@ class CaptchaController extends ChangeNotifier {
         selected.containsAll(correctIds)) {
       return CaptchaResult.correct;
     }
-    if (sel.every((p) => !p.people.contains(Person.osmany))) {
-      if (sel.every((p) => p.people.contains(Person.agustina))) {
-        return CaptchaResult.onlyAgustina;
-      }
-      if (sel.every((p) => p.people.contains(Person.mama))) {
-        return CaptchaResult.onlyMama;
-      }
+    if (sel.any((p) => !p.people.contains(Person.osmany))) {
+      return CaptchaResult.wrong;
     }
     return CaptchaResult.incomplete;
   }
@@ -85,8 +80,8 @@ class CaptchaController extends ChangeNotifier {
       case CaptchaResult.correct:
         break;
       case CaptchaResult.incomplete:
-      case CaptchaResult.wrong:
         failedAttempts++;
+      case CaptchaResult.wrong:
       case CaptchaResult.onlyAgustina:
       case CaptchaResult.onlyMama:
       case CaptchaResult.all:

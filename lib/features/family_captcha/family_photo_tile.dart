@@ -10,11 +10,13 @@ const _personColor = {
   Person.agustina: AppColors.pink,
   Person.osmany: Color(0xFF4AA8FF),
   Person.mama: AppColors.green,
+  Person.famoso: AppColors.gold,
 };
 const _personName = {
   Person.agustina: 'Agustina',
   Person.osmany: 'Osmany',
   Person.mama: 'Mamá',
+  Person.famoso: 'Famoso/a',
 };
 
 /// Foto con selección animada. Si el archivo no existe muestra un placeholder.

@@ -81,7 +81,7 @@ class S {
     'Mira bien todas las fotos e inténtalo otra vez.',
   ];
   static const captchaWrong = [
-    '¡Mmmmm! Esa foto no es de la persona que buscamos. 👀',
+    '¡Mmmmm! Esa es famosa, pero no es la persona más guapa de la casa. 😂',
     'Mira bien todas las fotos e inténtalo otra vez.',
   ];
   static const captchaEmpty = '¡Primero tienes que elegir alguna foto! 😂';
@@ -117,7 +117,7 @@ class S {
     '🎵 Detectando niveles de K-pop…',
     '🍫 Encontrando restos de Nutella…',
     '⚠️ ¡Demasiados pensamientos sobre Roblox!',
-    '🟢 ¡Detector de mentiras activado!',
+    '🟢 Resultado: el más guapo del mundo es… ¡OSMANY! 😎',
   ];
   static const scanHold = 'Mira fijamente a la pantalla 👀';
   static const start = 'COMENZAR';
