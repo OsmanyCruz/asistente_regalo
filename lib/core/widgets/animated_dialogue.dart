@@ -232,8 +232,9 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
       mainAxisSize: MainAxisSize.min,
       children: [
         text,
+        SizedBox(height: fs * 0.6),
         SizedBox(
-          height: fs * 1.5,
+          height: fs * 1.6,
           child: waiting ? _TapHint(size: fs * 0.55) : null,
         ),
       ],
