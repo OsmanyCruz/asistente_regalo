@@ -232,7 +232,7 @@ class S {
     'Y necesitamos que alguien la salve.',
   ];
   static const gameInstructions = [
-    'Desliza el dedo para mover la cesta.',
+    'Mueve la cesta de lado a lado para atrapar.',
     'Atrapa todas las cosas que te gustan.',
     'Pero ten mucho cuidado con las duchas. 😂',
   ];
@@ -295,7 +295,7 @@ class S {
     'Porque le encanta verte sonreír y porque eres alguien muy, muy especial para él. ❤️',
   ];
   static const ending1 = [
-    'Ahora deja la tablet…',
+    'Ahora deja de mirar la pantalla…',
     'Mira a Osmany…',
     'Y pregúntale:',
   ];
