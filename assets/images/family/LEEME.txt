@@ -1,0 +1,1 @@
+Coloca aquí las 9 fotos familiares (ver lib/features/family_captcha/family_photos_config.dart).

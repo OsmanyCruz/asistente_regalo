@@ -1,0 +1,191 @@
+import 'dart:async';
+
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+
+import '../constants/app_assets.dart';
+import '../constants/app_config.dart';
+
+/// Controlador de audio centralizado. Nunca lanza errores si falta un recurso.
+class AudioService {
+  AudioService._();
+  static final AudioService instance = AudioService._();
+
+  /// En tests se desactiva.
+  bool enabled = true;
+  final ValueNotifier<bool> muted = ValueNotifier(false);
+  double musicVolume = 0.25;
+  double sfxVolume = 0.6;
+
+  AudioPlayer? _music;
+  Music? _current;
+  double _duck = 1;
+  double _fade = 1;
+  int _gen = 0;
+  int _duckGen = 0;
+  bool _paused = false;
+
+  final List<AudioPlayer> _pool = [];
+  int _poolIdx = 0;
+  AudioPlayer? _loop;
+
+  bool get _off => !enabled || DevConfig.simulateMissingAssets;
+  double get _musicLevel =>
+      muted.value ? 0 : (musicVolume * _duck * _fade).clamp(0, 1).toDouble();
+
+  Music? get currentMusic => _current;
+
+  bool _unlocked = false;
+
+  /// Los navegadores bloquean el audio hasta el primer gesto del usuario:
+  /// al recibirlo se reintenta la música actual.
+  Future<void> onUserGesture() async {
+    if (_unlocked) return;
+    _unlocked = true;
+    final m = _current;
+    if (m != null) {
+      _current = null;
+      await playMusic(m);
+    }
+  }
+
+  void toggleMute() {
+    muted.value = !muted.value;
+    _applyMusicVolume();
+    if (muted.value) {
+      _loop?.setVolume(0).catchError((_) {});
+    }
+  }
+
+  void _applyMusicVolume() {
+    _music?.setVolume(_musicLevel).catchError((_) {});
+  }
+
+  /// Cambia de música con transición suave. Nunca suenan dos a la vez.
+  Future<void> playMusic(Music m) async {
+    if (_off || _current == m) return;
+    _current = m;
+    final gen = ++_gen;
+    try {
+      final old = _music;
+      if (old != null) {
+        await _ramp(0, 350, gen);
+        if (gen != _gen) return;
+        _music = null;
+        await old.stop().catchError((_) {});
+        await old.dispose().catchError((_) {});
+      }
+      if (gen != _gen) return;
+      _fade = 0;
+      final p = AudioPlayer();
+      _music = p;
+      await p.setReleaseMode(ReleaseMode.loop);
+      await p.setVolume(0);
+      await p.play(AssetSource(m.source), volume: 0);
+      if (_paused) await p.pause();
+      await _ramp(1, 700, gen);
+    } catch (_) {
+      // Recurso ausente o plataforma sin audio: la experiencia continúa.
+    }
+  }
+
+  Future<void> stopMusic({int fadeMs = 500}) async {
+    if (_off) return;
+    final gen = ++_gen;
+    _current = null;
+    final old = _music;
+    if (old == null) return;
+    try {
+      await _ramp(0, fadeMs, gen);
+      if (gen != _gen) return;
+      _music = null;
+      await old.stop();
+      await old.dispose();
+    } catch (_) {}
+  }
+
+  Future<void> _ramp(double to, int ms, int gen) async {
+    final from = _fade;
+    final steps = (ms / 40).ceil().clamp(1, 100);
+    for (var i = 1; i <= steps; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      if (gen != _gen) return;
+      _fade = from + (to - from) * i / steps;
+      _applyMusicVolume();
+    }
+  }
+
+  /// Baja o sube el volumen de la música actual (1 = normal).
+  Future<void> duck(double factor) async {
+    if (_off) return;
+    final gen = ++_duckGen;
+    final from = _duck;
+    for (var i = 1; i <= 10; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      if (gen != _duckGen) return;
+      _duck = from + (factor - from) * i / 10;
+      _applyMusicVolume();
+    }
+  }
+
+  Future<void> sfx(Sfx s, {double volume = 1}) async {
+    if (_off || muted.value) return;
+    try {
+      if (_pool.isEmpty) {
+        for (var i = 0; i < 6; i++) {
+          final p = AudioPlayer();
+          await p.setPlayerMode(PlayerMode.lowLatency);
+          _pool.add(p);
+        }
+      }
+      final p = _pool[_poolIdx++ % _pool.length];
+      await p.stop();
+      await p.play(
+        AssetSource(s.source),
+        volume: (sfxVolume * volume).clamp(0, 1).toDouble(),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> startLoop(Sfx s, {double volume = 0.8}) async {
+    if (_off || muted.value) return;
+    try {
+      await stopLoop();
+      final p = AudioPlayer();
+      _loop = p;
+      await p.setReleaseMode(ReleaseMode.loop);
+      await p.play(
+        AssetSource(s.source),
+        volume: (sfxVolume * volume).clamp(0, 1).toDouble(),
+      );
+    } catch (_) {}
+  }
+
+  Future<void> stopLoop() async {
+    final p = _loop;
+    _loop = null;
+    if (p == null) return;
+    try {
+      await p.stop();
+      await p.dispose();
+    } catch (_) {}
+  }
+
+  Future<void> pauseAll() async {
+    _paused = true;
+    if (_off) return;
+    try {
+      await _music?.pause();
+      await _loop?.pause();
+    } catch (_) {}
+  }
+
+  Future<void> resumeAll() async {
+    _paused = false;
+    if (_off) return;
+    try {
+      await _music?.resume();
+      await _loop?.resume();
+    } catch (_) {}
+  }
+}
