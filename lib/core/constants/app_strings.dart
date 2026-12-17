@@ -109,18 +109,17 @@ class S {
     '¿Segura que sabes guardar secretos? 👀',
     'Mmmmm… vamos a comprobarlo.',
     '¡Tengo un detector de mentiras!',
-    'Coloca tu dedo sobre el escáner y no lo levantes.',
+    'Mira fijamente a la pantalla y escanearé tu rostro.',
   ];
   static const scanMessages = [
-    '🔍 Analizando huella digital…',
+    '🔍 Escaneando tu rostro…',
     '🧠 Leyendo pensamientos…',
     '🎵 Detectando niveles de K-pop…',
     '🍫 Encontrando restos de Nutella…',
     '⚠️ ¡Demasiados pensamientos sobre Roblox!',
     '🟢 ¡Detector de mentiras activado!',
   ];
-  static const scanLifted = '¡No levantes el dedo todavía! 😂';
-  static const scanHold = 'Mantén el dedo aquí';
+  static const scanHold = 'Mira fijamente a la pantalla 👀';
   static const start = 'COMENZAR';
   static const next = 'CONTINUAR';
 

@@ -1,9 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-import '../../core/art/art.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_config.dart';
 import '../../core/constants/app_strings.dart';
@@ -34,8 +34,7 @@ class _FingerprintScannerScreenState extends State<FingerprintScannerScreen>
   bool holding = false;
   bool _introDone = false;
   bool _complete = false;
-  bool _lifted = false;
-  int? _pointer;
+  Timer? _startTimer;
   int _msg = -1;
 
   @override
@@ -46,6 +45,7 @@ class _FingerprintScannerScreenState extends State<FingerprintScannerScreen>
 
   @override
   void dispose() {
+    _startTimer?.cancel();
     _ticker.dispose();
     _time.dispose();
     AudioService.instance.stopLoop();
@@ -81,24 +81,12 @@ class _FingerprintScannerScreenState extends State<FingerprintScannerScreen>
     setState(() {});
   }
 
-  void _down(PointerDownEvent e) {
-    if (!_introDone || _complete) return;
-    _pointer = e.pointer;
+  /// Escaneo facial simulado (sin cámara): arranca solo tras la introducción.
+  void _startScan() {
+    if (!mounted || _complete) return;
     holding = true;
-    _lifted = false;
-    if (_msg < 0) _msg = 0;
+    _msg = 0;
     AudioService.instance.startLoop(Sfx.scanner, volume: 0.7);
-    setState(() {});
-  }
-
-  void _up(PointerEvent e) {
-    if (e.pointer != _pointer) return;
-    _pointer = null;
-    if (_complete) return;
-    holding = false;
-    _lifted = progress > 0;
-    AudioService.instance.stopLoop();
-    if (_lifted) AudioService.instance.sfx(Sfx.incorrect, volume: 0.5);
     setState(() {});
   }
 
@@ -108,7 +96,10 @@ class _FingerprintScannerScreenState extends State<FingerprintScannerScreen>
         key: const ValueKey('scan-intro'),
         lines: S.scannerIntro,
         size: 36,
-        onDone: () => setState(() => _introDone = true),
+        onDone: () {
+          setState(() => _introDone = true);
+          _startTimer = Timer(const Duration(milliseconds: 1400), _startScan);
+        },
       );
     }
     final String text;
@@ -116,9 +107,6 @@ class _FingerprintScannerScreenState extends State<FingerprintScannerScreen>
     if (_complete) {
       text = S.scanMessages[5];
       color = AppColors.green;
-    } else if (!holding && _lifted) {
-      text = S.scanLifted;
-      color = AppColors.gold;
     } else if (_msg < 0) {
       text = S.scanHold;
     } else {
@@ -222,10 +210,6 @@ class _FingerprintScannerScreenState extends State<FingerprintScannerScreen>
                     final side = math.min(box.maxWidth, box.maxHeight);
                     return Center(
                       child: Listener(
-                        behavior: HitTestBehavior.opaque,
-                        onPointerDown: _down,
-                        onPointerUp: _up,
-                        onPointerCancel: _up,
                         child: RepaintBoundary(
                           child: CustomPaint(
                             size: Size.square(side),
@@ -313,39 +297,127 @@ class _ScannerPainter extends CustomPainter {
         ..strokeWidth = 10
         ..color = AppColors.gold,
     );
-    // huella: tenue + iluminada por progreso (de abajo hacia arriba)
+    // rostro: tenue + iluminado por el progreso (de abajo hacia arriba)
     final fp = Rect.fromCenter(center: c, width: R * 0.95, height: R * 0.95);
-    canvas.saveLayer(
-      fp.inflate(8),
-      Paint()
-        ..colorFilter = ColorFilter.mode(
-          base.withValues(alpha: 0.25),
-          BlendMode.srcIn,
+    void face(Color col, double alpha) {
+      final p = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = R * 0.022
+        ..color = col.withValues(alpha: alpha);
+      final w = R * 0.34;
+      final h = R * 0.44;
+      // óvalo de la cara
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: c.translate(0, R * 0.02),
+          width: w * 2,
+          height: h * 2,
         ),
-    );
-    paintFingerprint(canvas, fp, 0);
+        p,
+      );
+      // ojos
+      for (final sx in [-1.0, 1.0]) {
+        final e = c.translate(sx * R * 0.15, -R * 0.1);
+        canvas.drawOval(
+          Rect.fromCenter(center: e, width: R * 0.15, height: R * 0.075),
+          p,
+        );
+        canvas.drawCircle(e, R * 0.018, p..style = PaintingStyle.fill);
+        p.style = PaintingStyle.stroke;
+        // cejas
+        canvas.drawArc(
+          Rect.fromCenter(
+            center: e.translate(0, -R * 0.06),
+            width: R * 0.2,
+            height: R * 0.1,
+          ),
+          math.pi * 1.1,
+          math.pi * 0.8,
+          false,
+          p,
+        );
+      }
+      // nariz
+      final nose = Path()
+        ..moveTo(c.dx, c.dy - R * 0.06)
+        ..lineTo(c.dx - R * 0.045, c.dy + R * 0.1)
+        ..lineTo(c.dx + R * 0.045, c.dy + R * 0.1);
+      canvas.drawPath(nose, p);
+      // boca
+      canvas.drawArc(
+        Rect.fromCenter(
+          center: c.translate(0, R * 0.2),
+          width: R * 0.26,
+          height: R * 0.14,
+        ),
+        math.pi * 0.1,
+        math.pi * 0.8,
+        false,
+        p,
+      );
+    }
+
+    canvas.saveLayer(fp.inflate(R * 0.2), Paint());
+    face(base, 0.3);
     canvas.restore();
     final litTop = fp.bottom - fp.height * s.progress;
     canvas.save();
     canvas.clipRect(
-      Rect.fromLTRB(fp.left - 8, litTop, fp.right + 8, fp.bottom + 8),
+      Rect.fromLTRB(
+        fp.left - R * 0.2,
+        litTop,
+        fp.right + R * 0.2,
+        fp.bottom + R * 0.2,
+      ),
     );
-    canvas.saveLayer(
-      fp.inflate(8),
-      Paint()
-        ..colorFilter = ColorFilter.mode(
-          s._complete ? AppColors.green : Colors.white,
-          BlendMode.srcIn,
-        ),
-    );
-    paintFingerprint(canvas, fp, 0);
+    face(s._complete ? AppColors.green : Colors.white, 1);
+    // puntos de malla facial
+    final dot = Paint()..color = AppColors.gold;
+    for (final o in const [
+      Offset(-0.15, -0.1),
+      Offset(0.15, -0.1),
+      Offset(0, 0.05),
+      Offset(-0.1, 0.2),
+      Offset(0.1, 0.2),
+      Offset(-0.25, 0.05),
+      Offset(0.25, 0.05),
+      Offset(0, -0.3),
+      Offset(0, 0.36),
+      Offset(-0.2, 0.28),
+      Offset(0.2, 0.28),
+      Offset(-0.22, -0.22),
+      Offset(0.22, -0.22),
+    ]) {
+      canvas.drawCircle(c + o * R, R * 0.016, dot);
+    }
     canvas.restore();
-    canvas.restore();
+    // esquinas del visor
+    final br = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = R * 0.03
+      ..color = AppColors.gold.withValues(alpha: 0.9);
+    final v = Rect.fromCenter(center: c, width: R * 1.5, height: R * 1.5);
+    final l = R * 0.16;
+    for (final sx in [-1.0, 1.0]) {
+      for (final sy in [-1.0, 1.0]) {
+        final k = Offset(sx < 0 ? v.left : v.right, sy < 0 ? v.top : v.bottom);
+        canvas.drawPath(
+          Path()
+            ..moveTo(k.dx - sx * l, k.dy)
+            ..lineTo(k.dx, k.dy)
+            ..lineTo(k.dx, k.dy - sy * l),
+          br,
+        );
+      }
+    }
     // línea de escaneo
     if (active) {
-      final y = fp.top + (math.sin(t * 5) * 0.5 + 0.5) * fp.height;
+      final vr = Rect.fromCenter(center: c, width: R * 1.5, height: R * 1.5);
+      final y = vr.top + (math.sin(t * 3) * 0.5 + 0.5) * vr.height;
       canvas.drawRect(
-        Rect.fromLTRB(fp.left - R * 0.1, y - 3, fp.right + R * 0.1, y + 3),
+        Rect.fromLTRB(vr.left, y - 3, vr.right, y + 3),
         Paint()
           ..color = AppColors.ice
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
