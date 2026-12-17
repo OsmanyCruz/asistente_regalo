@@ -110,11 +110,14 @@ class _RunawayArenaState extends State<RunawayArena> {
       final anchor = widget.anchor ?? (Offset.zero & box.biggest);
       final bw = math.min(anchor.width * 0.42, context.s(440));
       final btn = Size(bw, bh);
-      final gap = math.max(8.0, (anchor.height - bh * 3) / 2);
+      // Orden: mamá, Osmany y por último «A mí»; juntos, centrados en la zona.
+      final gap = bh * 0.3;
       final row = bh + gap;
-      final home = anchor.topLeft;
-      final momRect = anchor.topLeft.translate(0, row) & btn;
-      final osmRect = anchor.topLeft.translate(0, row * 2) & btn;
+      final blockH = bh * 3 + gap * 2;
+      final top = anchor.top + math.max(0.0, (anchor.height - blockH) / 2);
+      final momRect = Offset(anchor.left, top) & btn;
+      final osmRect = Offset(anchor.left, top + row) & btn;
+      final home = Offset(anchor.left, top + row * 2);
       // Zona por la que puede huir: toda la pantalla bajo el cuadro de texto.
       final roam = widget.anchor == null
           ? anchor
