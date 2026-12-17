@@ -59,7 +59,10 @@ class _FamilyCaptchaScreenState extends State<FamilyCaptchaScreen> {
 
   void _verify() {
     if (_phase != _Phase.play) return;
-    final r = _cap.verify();
+    _apply(_cap.verify());
+  }
+
+  void _apply(CaptchaResult r) {
     final a = AudioService.instance;
     switch (r) {
       case CaptchaResult.empty:
@@ -79,6 +82,7 @@ class _FamilyCaptchaScreenState extends State<FamilyCaptchaScreen> {
           CaptchaResult.onlyAgustina => S.captchaAgustina,
           CaptchaResult.onlyMama => S.captchaMama,
           CaptchaResult.all => S.captchaAll,
+          CaptchaResult.wrong => S.captchaWrong,
           _ => S.captchaIncomplete,
         };
         _feedbackId++;
@@ -257,7 +261,8 @@ class _FamilyCaptchaScreenState extends State<FamilyCaptchaScreen> {
                       onTap: () {
                         if (_phase != _Phase.play) return;
                         AudioService.instance.sfx(Sfx.select);
-                        _cap.toggle(p.id);
+                        final r = _cap.tap(p.id);
+                        if (r != null) _apply(r);
                       },
                     ),
                 ],

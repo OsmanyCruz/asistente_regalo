@@ -80,6 +80,10 @@ class S {
     '¡Mmmmm! Creo que todavía falta algo. 👀',
     'Mira bien todas las fotos e inténtalo otra vez.',
   ];
+  static const captchaWrong = [
+    '¡Mmmmm! Esa foto no es de la persona que buscamos. 👀',
+    'Mira bien todas las fotos e inténtalo otra vez.',
+  ];
   static const captchaEmpty = '¡Primero tienes que elegir alguna foto! 😂';
   static const captchaHint = [
     'Te voy a dar una pequeña pista… 🤫',

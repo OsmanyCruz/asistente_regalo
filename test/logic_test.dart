@@ -9,6 +9,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  captchaInstantTests();
   group('Botón fugitivo', () {
     test('escapa 5 veces y se activa en el sexto contacto', () {
       final l = RunawayLogic(escapes: 5);
@@ -294,3 +295,23 @@ void main() {
 }
 
 List<String> familyPhotoIds() => List.generate(9, (i) => 'foto${i + 1}');
+
+void captchaInstantTests() {
+  test('captcha: foto que no es de Osmany falla al instante y limpia', () {
+    final c = CaptchaController();
+    expect(c.tap('foto2'), isNull);
+    final wrong = c.photos.firstWhere((p) => !c.correctIds.contains(p.id)).id;
+    expect(c.tap(wrong), isNotNull);
+    expect(c.tap(wrong), isNot(CaptchaResult.correct));
+    expect(c.failedAttempts, greaterThanOrEqualTo(1));
+  });
+  test('captcha: acierta solo al marcar todas las de Osmany', () {
+    final c = CaptchaController();
+    final ids = c.correctIds.toList();
+    for (final id in ids.take(ids.length - 1)) {
+      expect(c.tap(id), isNull);
+    }
+    expect(c.tap(ids.last), CaptchaResult.correct);
+    expect(c.failedAttempts, 0);
+  });
+}
