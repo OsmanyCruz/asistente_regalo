@@ -60,7 +60,7 @@ class S {
     'Vamos a comprobarlo…',
   ];
   static const captchaQuestion =
-      'Selecciona todas las fotos donde aparezca la persona más guapa de la casa.';
+      'Selecciona todas las fotos donde aparezca la persona más guapa de todos ellos.';
   static const verify = 'VERIFICAR';
   static const captchaAgustina = [
     '¡Uyyyy! Estás muy cerca. 👀',
@@ -81,7 +81,7 @@ class S {
     'Mira bien todas las fotos e inténtalo otra vez.',
   ];
   static const captchaWrong = [
-    '¡Mmmmm! Esa es famosa, pero no es la persona más guapa de la casa. 😂',
+    '¡Mmmmm! Esa es famosa, pero no es la persona más guapa de todos ellos. 😂',
     'Mira bien todas las fotos e inténtalo otra vez.',
   ];
   static const captchaEmpty = '¡Primero tienes que elegir alguna foto! 😂';
@@ -93,7 +93,7 @@ class S {
   static const captchaWin = [
     '¡SIIIIIIII! 🥳',
     '¡RESPUESTA CORRECTA!',
-    'Osmany es el más guapo de la casa. 😎',
+    'Osmany es el más guapo de todos ellos. 😎',
     '¡Y seguramente del mundo entero!',
   ];
   static const captchaSecret = [
