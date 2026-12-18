@@ -218,6 +218,7 @@ class _SantaClues extends StatefulWidget {
 class _SantaCluesState extends State<_SantaClues> {
   bool _done = false;
   int _line = 0;
+  String? _wrong;
 
   @override
   Widget build(BuildContext context) {
@@ -273,18 +274,51 @@ class _SantaCluesState extends State<_SantaClues> {
                       ),
                     ),
                     SizedBox(
-                      height: context.s(120),
+                      height: context.s(_wrong == null ? 190 : 250),
                       child: _done
                           ? DelayedReveal(
-                              child: BounceButton(
-                                label: S.iKnow,
-                                color: AppColors.red,
-                                fontSize: 34,
-                                height: 86,
-                                minWidth: 400,
-                                onTap: () => widget.controller.advance(
-                                  AdventureStage.santaClues,
-                                ),
+                              child: Column(
+                                children: [
+                                  if (_wrong != null)
+                                    Padding(
+                                      padding: EdgeInsets.only(
+                                        bottom: context.s(10),
+                                      ),
+                                      child: Text(
+                                        _wrong!,
+                                        textAlign: TextAlign.center,
+                                        style: AppText.title(
+                                          context.s(26),
+                                          color: AppColors.gold,
+                                        ),
+                                      ),
+                                    ),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: BounceButton(
+                                      label: S.guessMom,
+                                      color: AppColors.magic,
+                                      fontSize: 28,
+                                      height: 72,
+                                      onTap: () => setState(
+                                        () => _wrong = S.guessMomWrong,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: context.s(14)),
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: BounceButton(
+                                      label: S.guessOsmany,
+                                      color: AppColors.green,
+                                      fontSize: 28,
+                                      height: 72,
+                                      onTap: () => widget.controller.advance(
+                                        AdventureStage.santaClues,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             )
                           : null,

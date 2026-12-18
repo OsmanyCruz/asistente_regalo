@@ -300,7 +300,10 @@ class S {
     'Muy, pero MUY guapa… 😎',
     'Bueno… al menos eso decía una prueba que hiciste hace un rato. 🤭',
   ];
-  static const iKnow = '😂 ¡YA SÉ QUIÉN ES!';
+  static const guessMom = '👩 MI MAMÁ';
+  static const guessOsmany = '😎 OSMANY';
+  static const guessMomWrong =
+      'Mmm… casi, pero mamá no fue. 😂 Prueba otra vez.';
   static const emotional = [
     '¡Pero antes de terminar, tengo que confesarte algo!',
     'Esa persona ha preparado todo este juego especialmente para ti.',
