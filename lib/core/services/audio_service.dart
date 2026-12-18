@@ -44,6 +44,7 @@ class AudioService {
   /// Los navegadores bloquean el audio hasta el primer gesto del usuario:
   /// al recibirlo se reintenta la música actual.
   Future<void> onUserGesture() async {
+    unawaited(ensurePlaying());
     final first = !_unlocked;
     _unlocked = true;
     final m = _wanted;
@@ -54,6 +55,30 @@ class AudioService {
       _current = null;
       await playMusic(m);
     }
+  }
+
+  bool _contextSet = false;
+
+  /// Mezcla con otros sonidos y no pelea por el foco de audio: así el
+  /// micrófono o los efectos no dejan la música en pausa para siempre.
+  Future<void> _configureContext() async {
+    if (_contextSet) return;
+    _contextSet = true;
+    try {
+      await AudioPlayer.global.setAudioContext(
+        AudioContextConfig(focus: AudioContextConfigFocus.mixWithOthers)
+            .build(),
+      );
+    } catch (_) {}
+  }
+
+  /// Si la música debería sonar pero el reproductor está parado, la reanuda.
+  Future<void> ensurePlaying() async {
+    final p = _music;
+    if (_off || _paused || p == null) return;
+    try {
+      if (p.state != PlayerState.playing) await p.resume();
+    } catch (_) {}
   }
 
   void toggleMute() {
@@ -74,7 +99,11 @@ class AudioService {
     // sin reproductor (fallo anterior) se vuelve a intentar.
     if (_off) return;
     _wanted = m;
-    if (_current == m && _music != null) return;
+    if (_current == m && _music != null) {
+      unawaited(ensurePlaying());
+      return;
+    }
+    await _configureContext();
     _current = m;
     final gen = ++_gen;
     try {

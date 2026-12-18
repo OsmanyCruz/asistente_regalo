@@ -253,6 +253,7 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
     _hint = null;
     final a = AudioService.instance;
     a.sfxBlocked = false;
+    a.duck(1);
     a.sfx(Sfx.correct);
     a.sfx(Sfx.radar, volume: 0.7);
     _searchIdx = 0;
