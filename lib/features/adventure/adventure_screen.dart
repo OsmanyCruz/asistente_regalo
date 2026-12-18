@@ -181,6 +181,16 @@ class _AdventureScreenState extends State<AdventureScreen>
                   ),
                 ),
               ),
+              if (!kDebugMode)
+                SafeArea(
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: EdgeInsets.all(context.s(10)),
+                      child: const RefreshButton(),
+                    ),
+                  ),
+                ),
               if (kDebugMode)
                 SafeArea(
                   child: Align(

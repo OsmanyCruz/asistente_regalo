@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../art/art.dart';
 import '../services/audio_service.dart';
+import '../services/web_refresh_stub.dart'
+    if (dart.library.js_interop) '../services/web_refresh_web.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
 import '../theme/responsive.dart';
@@ -284,6 +286,33 @@ class BigPop extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         style: AppText.title(context.s(size), color: color),
+      ),
+    ),
+  );
+}
+
+/// Botón discreto (solo web) que borra la caché y recarga la última versión.
+class RefreshButton extends StatelessWidget {
+  const RefreshButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: hardRefresh,
+    child: Container(
+      width: context.s(52),
+      height: context.s(52),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.black.withValues(alpha: 0.35),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.3),
+          width: 1.5,
+        ),
+      ),
+      child: Icon(
+        Icons.refresh_rounded,
+        color: Colors.white.withValues(alpha: 0.85),
+        size: context.s(28),
       ),
     ),
   );

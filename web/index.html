@@ -36,6 +36,23 @@
 
   <title>Una sorpresa para Agustina</title>
   <link rel="manifest" href="manifest.json">
+  <script>
+    window.hardRefresh = async function () {
+      try {
+        if (navigator.serviceWorker) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) await r.unregister();
+        }
+        if (window.caches) {
+          const keys = await caches.keys();
+          for (const k of keys) await caches.delete(k);
+        }
+        localStorage.clear();
+        sessionStorage.clear();
+      } catch (e) {}
+      location.replace(location.pathname + "?v=" + Date.now());
+    };
+  </script>
 </head>
 <body>
   <!--
