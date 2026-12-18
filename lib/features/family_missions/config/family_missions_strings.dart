@@ -98,7 +98,7 @@ class M {
   static const m3Go = '¡A BAILAR!';
   static const m3Applause = [
     '¡ESPECTACULAR! 🥳',
-    'Acabamos de descubrir un nuevo grupo de K-pop.',
+    'Acabamos de descubrir a la nueva pareja estrella de la salsa. 💃',
   ];
   static const m3Band = '¡AGUSTINA & JAVI!';
   static const m3Again = '🔁 Repetir baile';
