@@ -20,6 +20,9 @@ class AudioService {
 
   AudioPlayer? _music;
   Music? _current;
+
+  /// Pista que debería estar sonando (aunque haya fallado al arrancar).
+  Music? _wanted;
   double _duck = 1;
   double _fade = 1;
   int _gen = 0;
@@ -41,10 +44,13 @@ class AudioService {
   /// Los navegadores bloquean el audio hasta el primer gesto del usuario:
   /// al recibirlo se reintenta la música actual.
   Future<void> onUserGesture() async {
-    if (_unlocked) return;
+    final first = !_unlocked;
     _unlocked = true;
-    final m = _current;
-    if (m != null) {
+    final m = _wanted;
+    if (m == null) return;
+    // Primer gesto: se reinicia siempre. Después, solo si la pista falló y
+    // se quedó sin reproductor (así la música vuelve en cualquier escena).
+    if (first || _music == null) {
       _current = null;
       await playMusic(m);
     }
@@ -66,7 +72,9 @@ class AudioService {
   Future<void> playMusic(Music m, {int startAtSec = 0}) async {
     // Si la misma pista ya está activa no se reinicia; pero si quedó "activa"
     // sin reproductor (fallo anterior) se vuelve a intentar.
-    if (_off || (_current == m && _music != null)) return;
+    if (_off) return;
+    _wanted = m;
+    if (_current == m && _music != null) return;
     _current = m;
     final gen = ++_gen;
     try {
@@ -117,6 +125,7 @@ class AudioService {
     if (_off) return;
     final gen = ++_gen;
     _current = null;
+    _wanted = null;
     final old = _music;
     if (old == null) return;
     try {
