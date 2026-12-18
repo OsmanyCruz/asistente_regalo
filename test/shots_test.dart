@@ -59,6 +59,8 @@ void main() {
         MicService.create = () => FakeMicService('voice');
         DevHooks.momPhase = Platform.environment['SHOTS_MOM'];
         DevHooks.identityPhase = Platform.environment['SHOTS_ID'];
+        DevHooks.gamePhase = Platform.environment['SHOTS_GAME'];
+        DevHooks.challengePhase = Platform.environment['SHOTS_CH'];
         tester.view.physicalSize = e.value;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);

@@ -14,6 +14,12 @@ class DevHooks {
   /// Fase a la que debe saltar el detector de mamá al abrirse (nombre de fase).
   static String? momPhase;
 
+  /// Fase inicial de la transición al videojuego (suspicion | idea | hint | games | dare).
+  static String? challengePhase;
+
+  /// Salto del juego al abrirse: win | twist.
+  static String? gamePhase;
+
   /// Fase inicial de la verificación de identidad (intro | scan).
   static String? identityPhase;
 

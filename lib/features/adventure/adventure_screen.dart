@@ -17,6 +17,7 @@ import '../finale/finale_screen.dart';
 import '../gift_selection/gift_selection_screen.dart';
 import '../lie_detector/identity_screen.dart';
 import '../lie_detector/mom_detector_screen.dart';
+import '../nutella_game/challenge_screen.dart';
 import '../nutella_game/nutella_game_screen.dart';
 import 'adventure_controller.dart';
 
@@ -78,6 +79,8 @@ class _AdventureScreenState extends State<AdventureScreen>
         a.playMusic(Music.intro);
       case AdventureStage.familyCaptcha:
         a.playMusic(Music.investigation);
+      case AdventureStage.gameChallenge:
+        a.playMusic(Music.investigation);
       case AdventureStage.fingerprintScanner:
       case AdventureStage.momDetector:
       case AdventureStage.giftLocation:
@@ -116,6 +119,7 @@ class _AdventureScreenState extends State<AdventureScreen>
   Widget _scene(AdventureStage s) => switch (s) {
     AdventureStage.giftSelection => GiftSelectionScreen(controller: _c),
     AdventureStage.familyCaptcha => FamilyCaptchaScreen(controller: _c),
+    AdventureStage.gameChallenge => ChallengeScreen(controller: _c),
     AdventureStage.fingerprintScanner => IdentityScreen(controller: _c),
     AdventureStage.momDetector => MomDetectorScreen(controller: _c),
     AdventureStage.gameIntroduction ||

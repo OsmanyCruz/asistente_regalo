@@ -66,8 +66,16 @@ class _DebugPanelState extends State<DebugPanel> {
     ],
   );
 
-  void _jump(AdventureStage st, {String? mom, String? identity}) {
+  void _jump(
+    AdventureStage st, {
+    String? mom,
+    String? identity,
+    String? challenge,
+    String? game,
+  }) {
     Navigator.pop(context);
+    DevHooks.challengePhase = challenge;
+    DevHooks.gamePhase = game;
     DevHooks.momPhase = mom;
     DevHooks.identityPhase = identity;
     c.goTo(st);
@@ -77,10 +85,31 @@ class _DebugPanelState extends State<DebugPanel> {
   Widget _shortcuts() => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Text('Accesos directos (identidad y detector de mamá):'),
+      const Text('Accesos directos:'),
       Wrap(
         spacing: 6,
         children: [
+          ActionChip(
+            label: const Text('CAPTCHA'),
+            onPressed: () => _jump(AdventureStage.familyCaptcha),
+          ),
+          ActionChip(
+            label: const Text('Desafío videojuegos'),
+            onPressed: () => _jump(AdventureStage.gameChallenge),
+          ),
+          ActionChip(
+            label: const Text('Reto: «¡YA SÉ!»'),
+            onPressed: () =>
+                _jump(AdventureStage.gameChallenge, challenge: 'idea'),
+          ),
+          ActionChip(
+            label: const Text('Victoria Nutella'),
+            onPressed: () => _jump(AdventureStage.gameResult, game: 'win'),
+          ),
+          ActionChip(
+            label: const Text('Giro identidad'),
+            onPressed: () => _jump(AdventureStage.gameResult, game: 'twist'),
+          ),
           ActionChip(
             label: const Text('Intro identidad'),
             onPressed: () => _jump(AdventureStage.fingerprintScanner),
@@ -96,12 +125,21 @@ class _DebugPanelState extends State<DebugPanel> {
             'Invasión MAMÁ': 'flood',
             'Detector sonido': 'prepare',
             'Confirmación mamá': 'callMom',
+            'Participantes': 'participants',
             'Escáner mamá': 'momScan',
           }.entries)
             ActionChip(
               label: Text(e.key),
               onPressed: () => _jump(AdventureStage.momDetector, mom: e.value),
             ),
+          ActionChip(
+            label: const Text('Radar de Santa'),
+            onPressed: () => _jump(AdventureStage.giftLocation),
+          ),
+          ActionChip(
+            label: const Text('Desenlace final'),
+            onPressed: () => _jump(AdventureStage.emotionalMessage),
+          ),
           ActionChip(
             label: const Text('Intro Nutella'),
             onPressed: () => _jump(AdventureStage.gameIntroduction),

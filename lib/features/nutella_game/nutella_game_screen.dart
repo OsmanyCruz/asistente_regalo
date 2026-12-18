@@ -49,6 +49,10 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
   bool _paused = false;
   bool _resultDone = false;
   bool _won = false;
+  // Secuencia de victoria: 0 celebración, 1 «eres Agustina», 2 duda, 3 alerta, 4 cierre.
+  int _winStep = 0;
+  bool _twist = false;
+  bool _forced = false; // llegó por «seguir» tras varios intentos fallidos
   int _finalScore = 0;
   String _countText = '';
   String _alertText = '';
@@ -70,6 +74,18 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
     });
     AudioService.instance.playMusic(Music.arcade);
     DevHooks.gameResult.addListener(_onDevResult);
+    final gp = DevHooks.gamePhase;
+    DevHooks.gamePhase = null;
+    if (gp != null) {
+      _won = true;
+      _finalScore = 200;
+      _phase = _G.win;
+      if (gp == 'twist') {
+        _twist = true;
+        _winStep = 2;
+      }
+      AudioService.instance.stopMusic(fadeMs: 0);
+    }
   }
 
   @override
@@ -284,6 +300,9 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
     _won = e.won;
     _finalScore = e.score;
     _resultDone = false;
+    _winStep = 0;
+    _twist = false;
+    _forced = false;
     _msgBusy = false;
     _message.value = null;
     widget.controller.markStage(AdventureStage.gameResult);
@@ -575,15 +594,110 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
 
   // ------------------------------------------------------------------ resultados
 
+  // ------------------------------------------------------------------ victoria y giro
+
+  void _skipToVictory() {
+    final a = AudioService.instance;
+    a.sfx(Sfx.victory);
+    a.sfx(Sfx.confetti);
+    _after(900, () => a.playMusic(Music.intro));
+    setState(() {
+      _forced = true;
+      _won = true;
+      _winStep = 0;
+      _twist = false;
+      _resultDone = false;
+      _phase = _G.win;
+    });
+  }
+
+  void _celebrate() {
+    _after(600, () {
+      AudioService.instance.sfx(Sfx.star);
+      setState(() => _winStep = 1);
+      _after(3000, _enterTwist);
+    });
+  }
+
+  void _enterTwist() {
+    final a = AudioService.instance;
+    a.stopMusic(fadeMs: 300);
+    a.sfx(Sfx.incorrect, volume: 0.5);
+    setState(() {
+      _twist = true;
+      _winStep = 2;
+    });
+  }
+
+  void _twistAlert() {
+    _after(900, () {
+      AudioService.instance.sfx(Sfx.alert, volume: 0.35);
+      setState(() => _winStep = 3);
+      _after(2200, () => setState(() => _winStep = 4));
+    });
+  }
+
+  Widget _winBody(BuildContext context) {
+    switch (_winStep) {
+      case 0:
+        return Narrator(
+          key: const ValueKey('win-lines'),
+          lines: _forced ? S.winSkipped : S.win1,
+          size: 32,
+          onDone: _celebrate,
+        );
+      case 1:
+        return Center(
+          child: BigPop(S.winBig, key: const ValueKey('win-big'), size: 58),
+        );
+      case 2:
+        return Narrator(
+          key: const ValueKey('twist-lines'),
+          lines: S.twist,
+          size: 32,
+          holdAtEnd: true,
+          onDone: _twistAlert,
+        );
+      case 3:
+        return Center(
+          child: BigPop(
+            S.twistBig,
+            key: const ValueKey('twist-big'),
+            size: 46,
+            color: AppColors.red,
+          ),
+        );
+      default:
+        return Narrator(
+          key: const ValueKey('twist-end'),
+          lines: S.twistEnd,
+          size: 32,
+          onDone: () => setState(() => _resultDone = true),
+        );
+    }
+  }
+
   Widget _win(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
       Positioned.fill(
-        child: ColoredBox(color: AppColors.night.withValues(alpha: 0.6)),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 900),
+          color: AppColors.night.withValues(alpha: _twist ? 0.88 : 0.6),
+        ),
       ),
-      const SunRays(),
-      const Confetti(),
-      const FloatingArt(art: Art.star, count: 14),
+      AnimatedOpacity(
+        duration: const Duration(milliseconds: 1200),
+        opacity: _twist ? 0 : 1,
+        child: const Stack(
+          fit: StackFit.expand,
+          children: [
+            SunRays(),
+            Confetti(),
+            FloatingArt(art: Art.star, count: 14),
+          ],
+        ),
+      ),
       SafeArea(
         child: Padding(
           padding: EdgeInsets.all(context.s(36)),
@@ -598,35 +712,33 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
                 curve: Curves.elasticOut,
                 builder: (_, v, child) =>
                     Transform.scale(scale: v, child: child),
-                child: FittedBox(child: ArtIcon(Art.trophy, size: 300)),
+                child: FittedBox(
+                  child: _twist
+                      ? const Text('🤔', style: TextStyle(fontSize: 220))
+                      : ArtIcon(Art.trophy, size: 300),
+                ),
               ),
             ),
             second: Column(
               children: [
-                Text(
-                  S.winTitle,
-                  style: AppText.title(context.s(54), color: AppColors.gold),
-                ),
-                Text('⭐ $_finalScore', style: AppText.title(context.s(44))),
-                Expanded(
-                  child: Narrator(
-                    key: const ValueKey('win-lines'),
-                    lines: [...S.win1, ...S.win2],
-                    size: 30,
-                    extraHold: const {1: 1200},
-                    onDone: () => setState(() => _resultDone = true),
+                if (!_twist)
+                  Text(
+                    S.winTitle,
+                    style: AppText.title(context.s(54), color: AppColors.gold),
                   ),
-                ),
+                if (!_twist && !_forced)
+                  Text('⭐ $_finalScore', style: AppText.title(context.s(44))),
+                Expanded(child: _winBody(context)),
                 SizedBox(
                   height: context.s(110),
-                  child: _resultDone
+                  child: _winStep == 4 && _resultDone
                       ? DelayedReveal(
                           child: BounceButton(
-                            label: S.locateGift,
+                            label: S.again,
                             color: AppColors.red,
                             fontSize: 32,
                             height: 86,
-                            minWidth: 420,
+                            minWidth: 340,
                             onTap: () => widget.controller.advance(
                               AdventureStage.gameResult,
                             ),
@@ -695,9 +807,7 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
                                   color: AppColors.green,
                                   fontSize: 30,
                                   minWidth: 360,
-                                  onTap: () => widget.controller.advance(
-                                    AdventureStage.gameResult,
-                                  ),
+                                  onTap: _skipToVictory,
                                 ),
                             ],
                           ),

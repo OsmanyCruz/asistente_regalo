@@ -31,7 +31,6 @@ class IdentityScreen extends StatefulWidget {
 
 class _IdentityScreenState extends State<IdentityScreen> {
   _IPhase _phase = _IPhase.intro;
-  int _line = 0;
   bool _bigShown = false;
   bool _buttonShown = false;
   final List<Timer> _timers = [];
@@ -58,39 +57,12 @@ class _IdentityScreenState extends State<IdentityScreen> {
     }),
   );
 
-  Widget _intro(BuildContext context) {
-    final funny = _line == S.identityFunnyLine;
-    return Column(
-      children: [
-        Expanded(
-          flex: 4,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: funny
-                ? const _FunnyOsmany(key: ValueKey('funny'))
-                : const SizedBox.shrink(key: ValueKey('none')),
-          ),
-        ),
-        Expanded(
-          flex: 5,
-          child: Narrator(
-            key: const ValueKey('id-intro'),
-            holdAtEnd: true,
-            lines: S.identityIntro,
-            size: 38,
-            onLine: (i) {
-              if (_line == i) return;
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) setState(() => _line = i);
-              });
-            },
-            onDone: () =>
-                _after(100, () => setState(() => _phase = _IPhase.scan)),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _intro(BuildContext context) => Narrator(
+    key: const ValueKey('id-intro'),
+    lines: S.identityIntro,
+    size: 40,
+    onDone: () => _after(1100, () => setState(() => _phase = _IPhase.scan)),
+  );
 
   Widget _scan(BuildContext context) => FingerScanner(
     title: S.identityTitle,
@@ -166,31 +138,5 @@ class _IdentityScreenState extends State<IdentityScreen> {
         },
       ),
     ),
-  );
-}
-
-/// Pequeña animación divertida: Osmany tan guapo que salen corazones.
-class _FunnyOsmany extends StatelessWidget {
-  const _FunnyOsmany({super.key});
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    alignment: Alignment.center,
-    children: [
-      const Positioned.fill(child: FloatingArt(art: Art.heart, count: 10)),
-      TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: 1),
-        duration: const Duration(milliseconds: 900),
-        curve: Curves.elasticOut,
-        builder: (_, v, child) => Transform.rotate(
-          angle: (1 - v) * 0.6,
-          child: Transform.scale(scale: v, child: child),
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text('😎', style: TextStyle(fontSize: context.s(120))),
-        ),
-      ),
-    ],
   );
 }

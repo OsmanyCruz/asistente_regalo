@@ -73,6 +73,20 @@ class Narrator extends StatefulWidget {
   /// Espera un toque tras la última línea antes de llamar a onDone.
   final bool holdAtEnd;
 
+  /// Une líneas cortas consecutivas (<80 caracteres) como hace el narrador.
+  static List<String> mergeLines(List<String> lines) {
+    final out = <String>[];
+    for (final l in lines) {
+      if (out.isNotEmpty &&
+          out.last.characters.length + l.characters.length < 80) {
+        out[out.length - 1] = '${out.last} $l';
+      } else {
+        out.add(l);
+      }
+    }
+    return out;
+  }
+
   /// Une líneas cortas consecutivas en un solo cuadro (menos toques).
   final bool merge;
 
@@ -106,19 +120,8 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
 
   late List<String> _lines = _build();
 
-  List<String> _build() {
-    if (!widget.merge) return widget.lines;
-    final out = <String>[];
-    for (final l in widget.lines) {
-      if (out.isNotEmpty &&
-          out.last.characters.length + l.characters.length < 80) {
-        out[out.length - 1] = '${out.last} $l';
-      } else {
-        out.add(l);
-      }
-    }
-    return out;
-  }
+  List<String> _build() =>
+      widget.merge ? Narrator.mergeLines(widget.lines) : widget.lines;
 
   @override
   void initState() {

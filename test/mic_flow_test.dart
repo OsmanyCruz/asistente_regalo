@@ -152,13 +152,13 @@ void main() {
       await t.pump(const Duration(seconds: 4));
       await _tapNarrators(
         t,
-        () => find.text(S.letsGo).evaluate().isNotEmpty,
-        100,
+        () => find.text(S.locateGift).evaluate().isNotEmpty,
+        250,
       );
       await t.pump(const Duration(seconds: 2));
-      await t.tap(find.text(S.letsGo));
+      await t.tap(find.text(S.locateGift));
       await t.pump(const Duration(seconds: 1));
-      expect(c.stage, AdventureStage.gameIntroduction);
+      expect(c.stage, AdventureStage.giftLocation);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 1));
     });

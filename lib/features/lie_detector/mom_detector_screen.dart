@@ -16,6 +16,7 @@ import '../../core/theme/app_typography.dart';
 import '../../core/theme/responsive.dart';
 import '../../core/widgets/animated_button.dart';
 import '../../core/widgets/animated_dialogue.dart';
+import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/effects.dart';
 import '../../core/widgets/scene_background.dart';
 import '../adventure/adventure_controller.dart';
@@ -34,7 +35,7 @@ enum MomPhase {
   searching,
   callMom,
   momScan,
-  done,
+  participants,
   fallback,
 }
 
@@ -73,7 +74,6 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
   int _searchIdx = 0;
   // fallback / cierre
   bool _fallbackReady = false;
-  bool _doneReady = false;
 
   late final AnimationController _exit = AnimationController(
     vsync: this,
@@ -597,7 +597,7 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
     patience: true,
     celebration: const [Art.heart, Art.star],
     onFinish: _restoreAudio,
-    onComplete: () => _go(MomPhase.done),
+    onComplete: () => _go(MomPhase.participants),
   );
 
   Widget _fallback(BuildContext context) => Column(
@@ -627,39 +627,150 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
     ],
   );
 
-  Widget _done(BuildContext context) => Stack(
-    fit: StackFit.expand,
-    children: [
-      const Confetti(),
-      Column(
-        children: [
-          Expanded(
-            child: Narrator(
-              key: const ValueKey('md-text'),
-              lines: S.momDone,
-              size: 38,
-              onDone: () => setState(() => _doneReady = true),
+  // Confirmación de ambas: 0 «¡Perfecto!», 1 Agustina, 2 mamá, 3 «ya tenemos
+  // a todas», 4 «casi todas» + botón.
+  int _pStep = 0;
+  bool _pStarted = false;
+  bool _pButton = false;
+
+  void _startParticipants() {
+    if (_pStarted) return;
+    _pStarted = true;
+    final a = AudioService.instance;
+    a.sfx(Sfx.victory, volume: 0.7);
+    _after(1700, () {
+      a.sfx(Sfx.correct);
+      setState(() => _pStep = 1);
+    });
+    _after(2900, () {
+      a.sfx(Sfx.correct);
+      setState(() => _pStep = 2);
+    });
+    _after(4200, () => setState(() => _pStep = 3));
+  }
+
+  Widget _checkRow(BuildContext context, String emoji, String text, bool on) =>
+      AnimatedOpacity(
+        duration: const Duration(milliseconds: 400),
+        opacity: on ? 1 : 0,
+        child: AnimatedScale(
+          duration: const Duration(milliseconds: 500),
+          curve: Curves.elasticOut,
+          scale: on ? 1 : 0.6,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: context.s(6)),
+            child: GlassPanel(
+              color: AppColors.green,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: context.s(56),
+                    height: context.s(56),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.deepBlue,
+                      border: Border.all(color: AppColors.gold, width: 3),
+                    ),
+                    child: Text(
+                      emoji,
+                      style: TextStyle(fontSize: context.s(32)),
+                    ),
+                  ),
+                  SizedBox(width: context.s(14)),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        text,
+                        style: AppText.title(
+                          context.s(34),
+                          color: AppColors.warmWhite,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          SizedBox(
-            height: context.s(120),
-            child: _doneReady
-                ? DelayedReveal(
-                    child: BounceButton(
-                      label: S.letsGo,
-                      color: AppColors.green,
-                      fontSize: 34,
-                      minWidth: 320,
-                      onTap: () =>
-                          widget.controller.advance(AdventureStage.momDetector),
-                    ),
-                  )
-                : null,
+        ),
+      );
+
+  Widget _participants(BuildContext context) {
+    _startParticipants();
+    final late = _pStep >= 4;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        AnimatedOpacity(
+          duration: const Duration(milliseconds: 900),
+          opacity: late ? 0 : 1,
+          child: const Stack(
+            fit: StackFit.expand,
+            children: [
+              Confetti(),
+              FloatingArt(art: Art.heart, count: 14),
+              FloatingArt(art: Art.star, count: 8),
+            ],
           ),
-        ],
-      ),
-    ],
-  );
+        ),
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 900),
+          color: Colors.black.withValues(alpha: late ? 0.35 : 0),
+        ),
+        Column(
+          children: [
+            SizedBox(
+              height: context.s(90),
+              child: Center(
+                child: BigPop(S.perfect, size: 56, color: AppColors.green),
+              ),
+            ),
+            _checkRow(context, '👧', S.agustinaHere, _pStep >= 1),
+            _checkRow(context, '👩', S.momAlso, _pStep >= 2),
+            Expanded(
+              child: _pStep < 3
+                  ? const SizedBox.shrink()
+                  : late
+                  ? Narrator(
+                      key: const ValueKey('p-late'),
+                      lines: [...S.almost, ...S.missing],
+                      size: 34,
+                      onDone: () => setState(() => _pButton = true),
+                    )
+                  : Narrator(
+                      key: const ValueKey('p-all'),
+                      lines: S.allHere,
+                      size: 34,
+                      onDone: () => _after(2000, () {
+                        AudioService.instance.sfx(Sfx.whoosh, volume: 0.6);
+                        setState(() => _pStep = 4);
+                      }),
+                    ),
+            ),
+            SizedBox(
+              height: context.s(110),
+              child: _pButton
+                  ? DelayedReveal(
+                      child: BounceButton(
+                        label: S.locateGift,
+                        color: AppColors.red,
+                        fontSize: 32,
+                        minWidth: 360,
+                        onTap: () => widget.controller.advance(
+                          AdventureStage.momDetector,
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -672,14 +783,14 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
       MomPhase.searching => _searching(context),
       MomPhase.callMom => _callMom(context),
       MomPhase.momScan => _momScan(context),
-      MomPhase.done => _done(context),
+      MomPhase.participants => _participants(context),
       MomPhase.fallback => _fallback(context),
     };
     final flooding =
         _phase == MomPhase.flood || (_phase == MomPhase.counting && _counted);
     return SceneBackground(
       style: BgStyle.scanner,
-      snow: _phase == MomPhase.done,
+      snow: _phase == MomPhase.participants,
       child: Stack(
         fit: StackFit.expand,
         children: [

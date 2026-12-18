@@ -104,18 +104,28 @@ class S {
   ];
   static const keepSecret = '🤐 GUARDARÉ EL SECRETO';
 
-  // ---------------- Dinámica 3: verificación de identidad ----------------
-  static const identityIntro = [
+  // ---------------- Transición: del CAPTCHA al videojuego ----------------
+  static const challengeSuspicion = [
     '¡Espera un momento! 🤔',
     'Acabo de darme cuenta de algo…',
     'Tu mamá también habría elegido todas las fotos de Osmany.',
     '¡Si es que es demasiado guapo! 😂',
     'Así que todavía no estoy seguro de que seas Agustina.',
-    'Tendremos que comprobarlo de otra manera…',
   ];
+  static const challengeFunnyWord = 'guapo';
+  static const challengeIdea = '💡 ¡YA SÉ!';
+  static const challengeHint = [
+    'Hay algo que Agustina hace muchísimo mejor que su mamá…',
+  ];
+  static const challengeGames = '¡JUGAR VIDEOJUEGOS! 🎮';
+  static const challengeDare = [
+    'Tengo un juego que estoy segurísimo de que tu mamá no podría superar.',
+    '¿Te atreves?',
+  ];
+  static const challengeEasy = '😎 ¡ESO ESTÁ FACILÍSIMO!';
 
-  /// Índice (en [identityIntro]) de la frase que lleva animación divertida.
-  static const identityFunnyLine = 1;
+  // ---------------- Dinámica 4: verificación de identidad ----------------
+  static const identityIntro = ['¡Te prometo que esta es la última vez! 🤞'];
   static const identityTitle = 'VERIFICACIÓN DE IDENTIDAD';
   static const identityInstruction =
       'Coloca tu dedo sobre el escáner y no lo levantes.';
@@ -139,7 +149,7 @@ class S {
   static const momIntro = [
     'Bueno, Agustina…',
     'Ya sabemos que eres tú.',
-    'Pero para poder entregarte tu regalo necesitamos asegurarnos de que otra persona muy importante esté cerca.',
+    'Pero antes de entregarte tu regalo necesitamos asegurarnos de que otra persona muy importante esté cerca.',
   ];
   static const momBig = '¡TU MAMÁ! ❤️';
   static const momExpert =
@@ -190,12 +200,16 @@ class S {
     '¡Ya casi terminamos!',
   ];
   static const patience = 'Nivel de paciencia';
-  static const momDone = [
-    '¡Perfecto!',
-    'Ya tenemos a Agustina y a mamá.',
-    'Ahora sí podemos continuar con nuestra misión. 🎄',
+  static const perfect = '¡Perfecto! ✅';
+  static const agustinaHere = '✅ Agustina está aquí.';
+  static const momAlso = '✅ Mamá también.';
+  static const allHere = [
+    'Ya tenemos a todas las personas que necesitamos para esta sorpresa. ❤️',
   ];
-  static const letsGo = '¡CONTINUEMOS!';
+  static const almost = ['Bueno… casi todas. 👀'];
+  static const missing = [
+    'Todavía nos falta encontrar a alguien que tiene algo muy especial para ti.',
+  ];
   static const micFallback = [
     '¡Ups! Creo que mi detector se ha quedado dormido. 😴',
     'Vamos a hacerlo de otra manera.',
@@ -205,13 +219,11 @@ class S {
 
   // ---------------- Dinámica 5: minijuego ----------------
   static const gameIntro = [
-    'Me han contado que eres muy buena jugando…',
-    'Pero eso tendremos que comprobarlo. 😏',
     '¡Está lloviendo Nutella!',
     'Y necesitamos que alguien la salve.',
   ];
   static const gameInstructions = [
-    'Mueve la cesta de lado a lado para atrapar.',
+    'Desliza el dedo para mover la cesta.',
     'Atrapa todas las cosas que te gustan.',
     'Pero ten mucho cuidado con las duchas. 😂',
   ];
@@ -238,13 +250,24 @@ class S {
   static const loseEasy = 'VOLVER A INTENTARLO (MODO FÁCIL)';
   static const winTitle = '🏆 ¡LO CONSEGUISTE!';
   static const win1 = [
-    'Has demostrado tener unos reflejos increíbles y una habilidad impresionante para esquivar duchas.',
-    'Aunque eso último ya lo sabíamos. 😂',
+    '¡Qué manera de atrapar Nutella!',
+    'Y ni hablar de tu habilidad para esquivar las duchas… 😂',
   ];
-  static const win2 = [
-    'Has superado todas las pruebas.',
-    'Y como te prometí, ha llegado el momento de descubrir dónde está tu regalo…',
+  static const winSkipped = [
+    '¡Qué manera de no rendirte!',
+    'Y ni hablar de tu paciencia con las duchas… 😂',
   ];
+  static const winBig = '¡Definitivamente eres Agustina!';
+  static const twist = [
+    '🤔 Aunque…',
+    '¿Y si tu mamá ha estado practicando a escondidas?',
+    '¿Y si lleva meses jugando Roblox sin que nadie lo sepa?',
+  ];
+  static const twistBig = '¡NO PODEMOS CORRER ESE RIESGO! 🚨';
+  static const twistEnd = [
+    'Tendremos que comprobar tu identidad de otra manera.',
+  ];
+  static const again = '🙄 ¿OTRA VEZ?';
   static const locateGift = '🎁 LOCALIZAR MI REGALO';
   static const pause = 'PAUSA';
   static const resume = 'SEGUIR JUGANDO';
