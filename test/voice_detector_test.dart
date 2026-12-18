@@ -28,7 +28,7 @@ void main() {
 
   test('una voz normal sostenida activa el éxito', () {
     final d = calibrated();
-    final ev = feed(d, noise + 22, 1400, 1500);
+    final ev = feed(d, noise + 22, 1400, 2200);
     expect(ev, VoiceEvent.success);
   });
 
@@ -80,5 +80,16 @@ void main() {
       last = d.update(noise + 8, t).level;
     }
     expect(last, greaterThan(0.3));
+  });
+
+  test('la barra se llena poco a poco con la voz', () {
+    final d = calibrated();
+    final vals = <double>[];
+    for (var t = 1400; t < 2400; t += 80) {
+      vals.add(d.update(noise + 22, t).progress);
+    }
+    expect(vals.last, greaterThan(vals.first));
+    expect(vals.last, lessThan(1));
+    expect(vals.last, greaterThan(0.3));
   });
 }

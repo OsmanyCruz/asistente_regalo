@@ -65,6 +65,7 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
   StreamSubscription<double>? _sub;
   final VoiceDetector _voice = VoiceDetector();
   final ValueNotifier<double> _level = ValueNotifier(0);
+  final ValueNotifier<double> _progress = ValueNotifier(0);
   bool _calibrated = false;
   List<String>? _hint;
   bool _showFallbackButton = false;
@@ -109,6 +110,7 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
     _hintTimer?.cancel();
     _exit.dispose();
     _level.dispose();
+    _progress.dispose();
     super.dispose();
   }
 
@@ -204,6 +206,11 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
       SchedulerBinding.instance.currentSystemFrameTimeStamp.inMilliseconds,
     );
     _level.value = r.level;
+    // La barra sube rápido con la voz y baja despacio si te callas.
+    final target = r.progress;
+    _progress.value = target > _progress.value
+        ? _progress.value + (target - _progress.value) * 0.35
+        : (_progress.value - 0.012).clamp(0.0, 1.0);
     if (kDebugMode) {
       DevHooks.micInfo.value =
           '${db.toStringAsFixed(0)} dB · ruido ${_voice.noiseDb.toStringAsFixed(0)} · '
@@ -236,6 +243,7 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
 
   Future<void> _onVoice() async {
     if (_phase != MomPhase.listening) return;
+    _progress.value = 1;
     // El micrófono se libera en cuanto hay detección.
     await _releaseMic();
     if (!mounted) return;
@@ -499,7 +507,11 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
           Expanded(
             child: ValueListenableBuilder<double>(
               valueListenable: _level,
-              builder: (_, v, _) => MicView(level: _level, active: _calibrated),
+              builder: (_, v, _) => MicView(
+                level: _level,
+                progress: _progress,
+                active: _calibrated,
+              ),
             ),
           ),
           SizedBox(

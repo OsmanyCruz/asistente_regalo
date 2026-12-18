@@ -15,12 +15,16 @@ class MicView extends StatefulWidget {
   const MicView({
     super.key,
     required this.level,
+    this.progress,
     this.active = false,
     this.success = false,
   });
 
   /// Intensidad 0..1.
   final ValueListenable<double> level;
+
+  /// Barra que se va llenando (0..1). Si es nula, muestra el volumen en vivo.
+  final ValueListenable<double>? progress;
   final bool active;
   final bool success;
 
@@ -94,7 +98,12 @@ class _MicViewState extends State<MicView> with SingleTickerProviderStateMixin {
               ),
             ),
             SizedBox(height: context.s(10)),
-            _Meter(level: _t, get: () => _disp, color: color),
+            _Meter(
+              level: _t,
+              get: () => widget.progress?.value ?? _disp,
+              live: () => _disp,
+              color: color,
+            ),
           ],
         );
       },
@@ -103,7 +112,13 @@ class _MicViewState extends State<MicView> with SingleTickerProviderStateMixin {
 }
 
 class _Meter extends StatelessWidget {
-  const _Meter({required this.level, required this.get, required this.color});
+  const _Meter({
+    required this.level,
+    required this.get,
+    required this.live,
+    required this.color,
+  });
+  final double Function() live;
   final ValueNotifier<double> level;
   final double Function() get;
   final Color color;
@@ -129,6 +144,12 @@ class _Meter extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(40),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.gold.withValues(alpha: 0.2 + 0.7 * live()),
+                    blurRadius: 4 + 18 * live(),
+                  ),
+                ],
                 gradient: LinearGradient(
                   colors: [AppColors.green, AppColors.gold, AppColors.pink],
                   stops: const [0, 0.6, 1],

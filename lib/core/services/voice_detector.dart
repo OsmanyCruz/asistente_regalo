@@ -18,7 +18,7 @@ class MicConfig {
   static double minVoiceDb = -60;
 
   /// Tiempo acumulado de voz sostenida necesario.
-  static int sustainMs = 600;
+  static int sustainMs = 1500;
 
   /// Huecos cortos (respiración, pausas entre sílabas) que no reinician.
   static int gapToleranceMs = 280;
@@ -39,11 +39,20 @@ class MicConfig {
 enum VoiceEvent { none, silenceHint, lowVolume, success }
 
 class VoiceReading {
-  const VoiceReading(this.level, this.calibrated, this.event, {this.noiseDb});
+  const VoiceReading(
+    this.level,
+    this.calibrated,
+    this.event, {
+    this.noiseDb,
+    this.progress = 0,
+  });
 
   /// Intensidad 0..1 para dibujar el medidor (nada técnico).
   final double level;
   final bool calibrated;
+
+  /// Avance hacia la detección (0..1) para llenar la barra.
+  final double progress;
   final VoiceEvent event;
   final double? noiseDb;
 }
@@ -138,6 +147,14 @@ class VoiceDetector {
         _lowMs = 0;
       }
     }
-    return VoiceReading(_succeeded ? 1 : level, true, event, noiseDb: _noise);
+    return VoiceReading(
+      _succeeded ? 1 : level,
+      true,
+      event,
+      noiseDb: _noise,
+      progress: _succeeded
+          ? 1
+          : (_voiceMs / MicConfig.sustainMs).clamp(0.0, 1.0),
+    );
   }
 }
