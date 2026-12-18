@@ -166,20 +166,8 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
     _level.value = 0;
     _quietAudio();
     setState(() => _phase = MomPhase.listening);
-    final mic = MicService.create();
-    _mic = mic;
-    final status = await mic.start();
-    if (!mounted || _mic != mic) {
-      await mic.stop();
-      return;
-    }
-    if (status != MicStatus.ready) {
-      await _releaseMic();
-      _restoreAudio();
-      _go(MomPhase.fallback);
-      return;
-    }
-    _sub = mic.levels.listen(_onLevel, onError: (_) {});
+    // Los temporizadores arrancan antes de pedir el permiso: si el sistema
+    // retrasa o bloquea el diálogo, igualmente aparece la alternativa.
     _timers.add(
       Timer(Duration(milliseconds: MicConfig.fallbackMs), () {
         if (mounted && _phase == MomPhase.listening) {
@@ -197,6 +185,20 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
         }
       }),
     );
+    final mic = MicService.create();
+    _mic = mic;
+    final status = await mic.start();
+    if (!mounted || _mic != mic) {
+      await mic.stop();
+      return;
+    }
+    if (status != MicStatus.ready) {
+      await _releaseMic();
+      _restoreAudio();
+      _go(MomPhase.fallback);
+      return;
+    }
+    _sub = mic.levels.listen(_onLevel, onError: (_) {});
   }
 
   void _onLevel(double db) {

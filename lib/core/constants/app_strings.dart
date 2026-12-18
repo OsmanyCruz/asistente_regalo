@@ -305,6 +305,7 @@ class S {
     'Y pregúntale:',
   ];
   static const endingQuestion = '¿Qué estás escondiendo? 👀';
+  static const endingGift = '¿Cuál es mi regalo? 🎁';
   static const merryChristmas = '🎄 ¡FELIZ NAVIDAD, AGUSTINA! 🎄';
 
   static const exitHint = 'Pulsa atrás otra vez para salir';

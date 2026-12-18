@@ -473,13 +473,29 @@ class _ChristmasEndingState extends State<ChristmasEnding> {
                       lines: S.ending1,
                       size: 42,
                       bold: true,
-                      extraHold: const {0: 900, 1: 900, 2: 700},
-                      onDone: () => _after(1400, _showQuestion),
+                      merge: false,
+                      holdAtEnd: true,
+                      onDone: () => _after(300, _showQuestion),
                     ),
                   )
                 else ...[
                   Expanded(
-                    flex: 5,
+                    flex: 3,
+                    child: Center(
+                      child: _celebrate
+                          ? FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: BigPop(
+                                S.merryChristmas,
+                                key: const ValueKey('merry'),
+                                size: 60,
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 4,
                     child: Center(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -498,9 +514,10 @@ class _ChristmasEndingState extends State<ChristmasEnding> {
                           ? FittedBox(
                               fit: BoxFit.scaleDown,
                               child: BigPop(
-                                S.merryChristmas,
-                                key: const ValueKey('merry'),
-                                size: 60,
+                                S.endingGift,
+                                key: const ValueKey('gift'),
+                                size: 64,
+                                color: AppColors.gold,
                               ),
                             )
                           : const SizedBox.shrink(),
