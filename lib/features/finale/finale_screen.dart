@@ -278,12 +278,15 @@ class _GiftLocationState extends State<_GiftLocation>
   Widget _messageView(BuildContext context) => Column(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
-      FittedBox(
-        fit: BoxFit.scaleDown,
+      GlassPanel(
+        color: AppColors.night,
         child: Text(
           M.message,
           textAlign: TextAlign.center,
-          style: AppText.title(context.s(34), color: AppColors.warmWhite),
+          style: AppText.title(
+            context.s(context.isPortrait ? 44 : 46),
+            color: AppColors.gold,
+          ),
         ),
       ),
       SizedBox(height: context.s(10)),
