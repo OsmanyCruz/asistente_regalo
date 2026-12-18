@@ -7,7 +7,6 @@ import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_typography.dart';
 import '../../core/theme/responsive.dart';
 import '../../core/widgets/animated_button.dart';
 import '../../core/widgets/animated_dialogue.dart';
@@ -152,37 +151,6 @@ class _GiftSelectionScreenState extends State<GiftSelectionScreen> {
       case _Phase.question:
         return Column(
           children: [
-            SizedBox(
-              height: context.s(context.isPortrait ? 76 : 44),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                transitionBuilder: (c, a) => ScaleTransition(
-                  scale: a,
-                  child: FadeTransition(opacity: a, child: c),
-                ),
-                child: _message == null
-                    ? const SizedBox.shrink()
-                    : FittedBox(
-                        key: ValueKey(_msgKey),
-                        fit: BoxFit.scaleDown,
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: context.isPortrait
-                                ? context.s(340)
-                                : context.s(900),
-                          ),
-                          child: Text(
-                            _message!,
-                            textAlign: TextAlign.center,
-                            style: AppText.title(
-                              context.s(28),
-                              color: AppColors.gold,
-                            ),
-                          ),
-                        ),
-                      ),
-              ),
-            ),
             Expanded(
               child: SizedBox(key: _slotKey, width: double.infinity),
             ),
@@ -291,6 +259,8 @@ class _GiftSelectionScreenState extends State<GiftSelectionScreen> {
                     onMom: _onMom,
                     onOsmany: _onOsmany,
                     onEscape: _escape,
+                    message: _message,
+                    messageKey: _msgKey,
                   ),
                 ),
               ),

@@ -8,6 +8,7 @@ import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_config.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/theme/responsive.dart';
 import '../../core/widgets/animated_button.dart';
 
@@ -72,7 +73,13 @@ class RunawayArena extends StatefulWidget {
     required this.onEscape,
     this.random,
     this.anchor,
+    this.message,
+    this.messageKey = 0,
   });
+
+  /// Mensaje que se muestra pegado al botón tras cada huida.
+  final String? message;
+  final int messageKey;
 
   /// Zona (en coordenadas de esta capa) donde se apilan los botones; si es null
   /// se usa toda la capa.
@@ -94,11 +101,77 @@ class _RunawayArenaState extends State<RunawayArena> {
   Offset? _pos;
   bool _fled = false;
   Timer? _cooldown;
+  Timer? _msgTimer;
+  bool _showMsg = false;
+
+  @override
+  void didUpdateWidget(RunawayArena old) {
+    super.didUpdateWidget(old);
+    if (widget.messageKey != old.messageKey && widget.message != null) {
+      _showMsg = true;
+      _msgTimer?.cancel();
+      _msgTimer = Timer(const Duration(milliseconds: 2600), () {
+        if (mounted) setState(() => _showMsg = false);
+      });
+    }
+  }
 
   @override
   void dispose() {
     _cooldown?.cancel();
+    _msgTimer?.cancel();
     super.dispose();
+  }
+
+  Widget _messageBubble(
+    BuildContext context,
+    BoxConstraints box,
+    Offset pos,
+    Size btn,
+    Rect roam,
+  ) {
+    final w = math.min(box.maxWidth - 16, context.s(340));
+    final h = context.s(70);
+    final above = pos.dy + btn.height / 2 > (roam.top + roam.bottom) / 2;
+    final top = above ? pos.dy - h - 8 : pos.dy + btn.height + 8;
+    final left = (pos.dx + btn.width / 2 - w / 2).clamp(
+      8.0,
+      math.max(8.0, box.maxWidth - w - 8),
+    );
+    return AnimatedPositioned(
+      duration: DevConfig.dur(170),
+      curve: Curves.easeOutQuart,
+      left: left.toDouble(),
+      top: top,
+      width: w,
+      height: h,
+      child: IgnorePointer(
+        child: AnimatedOpacity(
+          opacity: _showMsg ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: Container(
+            alignment: Alignment.center,
+            padding: EdgeInsets.symmetric(horizontal: context.s(12)),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(context.s(18)),
+              border: Border.all(color: AppColors.gold.withValues(alpha: 0.6)),
+            ),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: w - context.s(24)),
+                child: Text(
+                  widget.message ?? '',
+                  textAlign: TextAlign.center,
+                  style: AppText.title(context.s(26), color: AppColors.gold),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -138,7 +211,7 @@ class _RunawayArenaState extends State<RunawayArena> {
         final idx = widget.logic.onPointerDown();
         _fled = idx != null;
         if (idx == null) return;
-        _cooldown = Timer(const Duration(milliseconds: 260), () {});
+        _cooldown = Timer(const Duration(milliseconds: 140), () {});
         final r = context.s(230);
         final avoid = <Rect>[
           momRect.shift(-roam.topLeft),
@@ -195,9 +268,11 @@ class _RunawayArenaState extends State<RunawayArena> {
                 onTap: widget.onOsmany,
               ),
             ),
+            if (widget.message != null)
+              _messageBubble(context, box, pos, btn, roam),
             AnimatedPositioned(
-              duration: DevConfig.dur(380),
-              curve: Curves.easeOutCubic,
+              duration: DevConfig.dur(170),
+              curve: Curves.easeOutQuart,
               left: pos.dx,
               top: pos.dy,
               width: bw,
