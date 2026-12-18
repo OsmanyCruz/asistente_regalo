@@ -64,7 +64,9 @@ class AudioService {
 
   /// Cambia de música con transición suave. Nunca suenan dos a la vez.
   Future<void> playMusic(Music m, {int startAtSec = 0}) async {
-    if (_off || _current == m) return;
+    // Si la misma pista ya está activa no se reinicia; pero si quedó "activa"
+    // sin reproductor (fallo anterior) se vuelve a intentar.
+    if (_off || (_current == m && _music != null)) return;
     _current = m;
     final gen = ++_gen;
     try {
@@ -90,6 +92,13 @@ class AudioService {
       await _ramp(1, 700, gen);
     } catch (_) {
       // Recurso ausente o plataforma sin audio: la experiencia continúa.
+      // Se libera el estado para que el siguiente cambio de escena reintente.
+      if (gen == _gen) {
+        _current = null;
+        final broken = _music;
+        _music = null;
+        unawaited(broken?.dispose().catchError((_) {}));
+      }
     }
   }
 
