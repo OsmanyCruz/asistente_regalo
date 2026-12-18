@@ -256,7 +256,7 @@ class M {
   static const noHair = ['Y aunque no tenga mucho pelo…'];
   static const loveYou = 'Te quiere muchísimo. ❤️';
   static const ending = [
-    'Ahora deja la tablet…',
+    'Ahora deja de mirar la pantalla…',
     'Mira a Osmany…',
     'Y pregúntale:',
   ];
