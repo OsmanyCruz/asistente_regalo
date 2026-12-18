@@ -688,20 +688,6 @@ class _ChristmasEndingState extends State<ChristmasEnding> {
                               color: AppColors.warmWhite,
                             ),
                           ),
-                          SizedBox(height: context.s(14)),
-                          AnimatedOpacity(
-                            duration: const Duration(milliseconds: 400),
-                            opacity: _celebrate ? 1 : 0,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: BigPop(
-                                M.giftLine,
-                                key: const ValueKey('gift'),
-                                size: 60,
-                                color: AppColors.gold,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),

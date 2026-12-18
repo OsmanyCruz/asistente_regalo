@@ -252,7 +252,6 @@ class M {
     'Y pregúntale:',
   ];
 
-  static const question = '¿Qué estás escondiendo? 👀';
+  static const question = '¿Cuál es mi regalo? 🎁';
   static const merry = '🎄 ¡FELIZ NAVIDAD, AGUSTINA! 🎄';
-  static const giftLine = '¿Cuál es mi regalo? 🎁';
 }
