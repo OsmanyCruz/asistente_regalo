@@ -23,10 +23,10 @@ class FamilyPhoto {
   final Alignment alignment;
 }
 
-/// Orden = posición inicial en la cuadrícula (3 columnas × 2 filas).
+/// Orden = posición inicial en la cuadrícula 3x3.
 ///
-/// Fotos de Osmany (las correctas): osmany_01 … osmany_03.
-/// Fotos de famosos (señuelos): famoso_01 … famoso_03.
+/// Fotos de Osmany (las correctas, solo 3): osmany_01 … osmany_03.
+/// Fotos de famosos (señuelos, 6): famoso_01 … famoso_06.
 const List<FamilyPhoto> familyPhotos = [
   FamilyPhoto(
     id: 'foto1',
@@ -45,17 +45,32 @@ const List<FamilyPhoto> familyPhotos = [
   ),
   FamilyPhoto(
     id: 'foto4',
-    path: 'assets/images/family/osmany_02.webp',
-    people: {Person.osmany},
-  ),
-  FamilyPhoto(
-    id: 'foto5',
     path: 'assets/images/family/famoso_03.webp',
     people: {Person.famoso},
   ),
   FamilyPhoto(
+    id: 'foto5',
+    path: 'assets/images/family/famoso_05.webp',
+    people: {Person.famoso},
+  ),
+  FamilyPhoto(
     id: 'foto6',
+    path: 'assets/images/family/osmany_02.webp',
+    people: {Person.osmany},
+  ),
+  FamilyPhoto(
+    id: 'foto7',
     path: 'assets/images/family/osmany_03.webp',
     people: {Person.osmany},
+  ),
+  FamilyPhoto(
+    id: 'foto8',
+    path: 'assets/images/family/famoso_04.webp',
+    people: {Person.famoso},
+  ),
+  FamilyPhoto(
+    id: 'foto9',
+    path: 'assets/images/family/famoso_06.webp',
+    people: {Person.famoso},
   ),
 ];
