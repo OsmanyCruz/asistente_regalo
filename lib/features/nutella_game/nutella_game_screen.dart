@@ -52,7 +52,6 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
   int _finalScore = 0;
   String _countText = '';
   String _alertText = '';
-  int? _pointer;
   Size _size = Size.zero;
 
   // mensajes temporales
@@ -165,6 +164,13 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
     step();
   }
 
+  double? _target;
+
+  void _follow(PointerEvent ev, NutellaEngine e) {
+    if (_phase != _G.playing || _paused) return;
+    _target = ev.localPosition.dx;
+  }
+
   void _onTick(Duration elapsed) {
     final dt = _last == Duration.zero
         ? 0.0
@@ -172,6 +178,11 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
     _last = elapsed;
     final e = _engine;
     if (e == null || _phase != _G.playing || _paused || AppPause.paused) return;
+    final t = _target;
+    if (t != null) {
+      final k = 1 - math.exp(-dt.clamp(0.0, 0.05) * 28);
+      e.setBasketX(e.basketX + (t - e.basketX) * k);
+    }
     e.update(dt);
     _frame.value++;
     if (_score.value != e.score) _score.value = e.score;
@@ -330,28 +341,13 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
         final e = _engine!;
         return Listener(
           behavior: HitTestBehavior.opaque,
-          onPointerDown: (ev) => _pointer = ev.pointer,
+          // La cesta sigue al dedo (o al ratón) de forma absoluta y suavizada:
+          // cualquier dedo la mueve y nunca se queda «pegada» a un puntero.
+          onPointerDown: (ev) => _follow(ev, e),
           onPointerHover: (ev) {
-            if (ev.kind == PointerDeviceKind.mouse &&
-                _phase == _G.playing &&
-                !_paused) {
-              e.setBasketX(ev.localPosition.dx);
-            }
+            if (ev.kind == PointerDeviceKind.mouse) _follow(ev, e);
           },
-          onPointerMove: (ev) {
-            if (ev.pointer != _pointer || _phase != _G.playing || _paused) {
-              return;
-            }
-            ev.kind == PointerDeviceKind.mouse
-                ? e.setBasketX(ev.localPosition.dx)
-                : e.moveBasket(ev.delta.dx * 1.3);
-          },
-          onPointerUp: (ev) {
-            if (ev.pointer == _pointer) _pointer = null;
-          },
-          onPointerCancel: (ev) {
-            if (ev.pointer == _pointer) _pointer = null;
-          },
+          onPointerMove: (ev) => _follow(ev, e),
           child: Stack(
             fit: StackFit.expand,
             children: [

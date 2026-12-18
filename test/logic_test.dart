@@ -180,6 +180,9 @@ void main() {
 
     test('fuera de la cesta el objeto cae y se elimina', () {
       final e = engine();
+      e.cfg
+        ..p1IntervalMin = 999
+        ..p1IntervalMax = 999;
       e.setBasketX(100);
       e.spawnItem(ItemKind.nutella, 900, y: 0);
       e.update(0.01);

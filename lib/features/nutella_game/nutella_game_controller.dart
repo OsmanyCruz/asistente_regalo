@@ -257,11 +257,14 @@ class NutellaEngine {
   FallingItem _spawn() {
     final (pObs, fall, pStar) = _params();
     var obstacle = _rnd.nextDouble() < pObs;
-    if (obstacle && consecutiveObstacles >= 2) obstacle = false;
+    final maxRun = phase == 3 ? 7 : 2;
+    if (obstacle && consecutiveObstacles >= maxRun) {
+      obstacle = false;
+    }
     ItemKind kind;
     if (obstacle) {
       consecutiveObstacles++;
-      final showerP = phase == 3 ? 0.55 : 0.4;
+      final showerP = phase == 3 ? 0.9 : 0.4;
       kind = _rnd.nextDouble() < showerP ? ItemKind.shower : ItemKind.soap;
     } else {
       consecutiveObstacles = 0;
