@@ -193,35 +193,29 @@ class _FingerprintScannerScreenState extends State<FingerprintScannerScreen>
       child: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(context.s(30)),
-          child: Row(
-            children: [
-              Expanded(
-                flex: 5,
-                child: ValueListenableBuilder<double>(
-                  valueListenable: _time,
-                  builder: (context, _, _) => _left(context),
-                ),
-              ),
-              SizedBox(width: context.s(24)),
-              Expanded(
-                flex: 5,
-                child: LayoutBuilder(
-                  builder: (context, box) {
-                    final side = math.min(box.maxWidth, box.maxHeight);
-                    return Center(
-                      child: Listener(
-                        child: RepaintBoundary(
-                          child: CustomPaint(
-                            size: Size.square(side),
-                            painter: _ScannerPainter(this, _time),
-                          ),
-                        ),
+          child: AdaptiveSplit(
+            flex: const [5, 5],
+            portraitFlex: const [4, 6],
+            gap: context.s(24),
+            first: ValueListenableBuilder<double>(
+              valueListenable: _time,
+              builder: (context, _, _) => _left(context),
+            ),
+            second: LayoutBuilder(
+              builder: (context, box) {
+                final side = math.min(box.maxWidth, box.maxHeight);
+                return Center(
+                  child: Listener(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        size: Size.square(side),
+                        painter: _ScannerPainter(this, _time),
                       ),
-                    );
-                  },
-                ),
-              ),
-            ],
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),

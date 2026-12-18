@@ -499,24 +499,21 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
           context.s(50),
           context.s(30),
         ),
-        child: Row(
-          children: [
-            Expanded(
-              flex: 6,
-              child: _phase == _G.intro
-                  ? Narrator(
-                      key: const ValueKey('game-intro'),
-                      lines: [...S.gameIntro, ...S.gameInstructions],
-                      size: 34,
-                      onDone: () => setState(() {
-                        _phase = _G.legend;
-                      }),
-                    )
-                  : _legend(context, cfg),
-            ),
-            SizedBox(width: context.s(30)),
-            const Expanded(flex: 4, child: Center(child: _Demo())),
-          ],
+        child: AdaptiveSplit(
+          flex: const [6, 4],
+          portraitFlex: const [7, 3],
+          gap: context.s(30),
+          first: _phase == _G.intro
+              ? Narrator(
+                  key: const ValueKey('game-intro'),
+                  lines: [...S.gameIntro, ...S.gameInstructions],
+                  size: 34,
+                  onDone: () => setState(() {
+                    _phase = _G.legend;
+                  }),
+                )
+              : _legend(context, cfg),
+          second: const Center(child: _Demo()),
         ),
       ),
     );
@@ -594,63 +591,55 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
       SafeArea(
         child: Padding(
           padding: EdgeInsets.all(context.s(36)),
-          child: Row(
-            children: [
-              Expanded(
-                flex: 4,
-                child: Center(
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 1100),
-                    curve: Curves.elasticOut,
-                    builder: (_, v, child) =>
-                        Transform.scale(scale: v, child: child),
-                    child: FittedBox(child: ArtIcon(Art.trophy, size: 300)),
+          child: AdaptiveSplit(
+            flex: const [4, 6],
+            portraitFlex: const [3, 7],
+            gap: 0,
+            first: Center(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: 1),
+                duration: const Duration(milliseconds: 1100),
+                curve: Curves.elasticOut,
+                builder: (_, v, child) =>
+                    Transform.scale(scale: v, child: child),
+                child: FittedBox(child: ArtIcon(Art.trophy, size: 300)),
+              ),
+            ),
+            second: Column(
+              children: [
+                Text(
+                  S.winTitle,
+                  style: AppText.title(context.s(54), color: AppColors.gold),
+                ),
+                Text('⭐ $_finalScore', style: AppText.title(context.s(44))),
+                Expanded(
+                  child: Narrator(
+                    key: const ValueKey('win-lines'),
+                    lines: [...S.win1, ...S.win2],
+                    size: 30,
+                    extraHold: const {1: 1200},
+                    onDone: () => setState(() => _resultDone = true),
                   ),
                 ),
-              ),
-              Expanded(
-                flex: 6,
-                child: Column(
-                  children: [
-                    Text(
-                      S.winTitle,
-                      style: AppText.title(
-                        context.s(54),
-                        color: AppColors.gold,
-                      ),
-                    ),
-                    Text('⭐ $_finalScore', style: AppText.title(context.s(44))),
-                    Expanded(
-                      child: Narrator(
-                        key: const ValueKey('win-lines'),
-                        lines: [...S.win1, ...S.win2],
-                        size: 30,
-                        extraHold: const {1: 1200},
-                        onDone: () => setState(() => _resultDone = true),
-                      ),
-                    ),
-                    SizedBox(
-                      height: context.s(110),
-                      child: _resultDone
-                          ? DelayedReveal(
-                              child: BounceButton(
-                                label: S.locateGift,
-                                color: AppColors.red,
-                                fontSize: 32,
-                                height: 86,
-                                minWidth: 420,
-                                onTap: () => widget.controller.advance(
-                                  AdventureStage.gameResult,
-                                ),
-                              ),
-                            )
-                          : null,
-                    ),
-                  ],
+                SizedBox(
+                  height: context.s(110),
+                  child: _resultDone
+                      ? DelayedReveal(
+                          child: BounceButton(
+                            label: S.locateGift,
+                            color: AppColors.red,
+                            fontSize: 32,
+                            height: 86,
+                            minWidth: 420,
+                            onTap: () => widget.controller.advance(
+                              AdventureStage.gameResult,
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

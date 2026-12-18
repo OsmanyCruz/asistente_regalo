@@ -108,8 +108,12 @@ class NutellaEngine {
 
   // ---------------------------------------------------------------- medidas
 
-  double get itemSize => math.min(width * 0.085, height * 0.17);
-  double get basketW => width * cfg.basketFraction * difficulty.basketScale;
+  /// En vertical (móvil) el campo es estrecho: objetos y cesta se agrandan.
+  double get _boost => height > width * 1.05 ? 1.6 : 1.0;
+
+  double get itemSize => math.min(width * 0.085 * _boost, height * 0.17);
+  double get basketW =>
+      width * cfg.basketFraction * difficulty.basketScale * _boost;
   double get basketH => basketW * 0.62;
   double get basketTop => height - basketH - height * 0.035;
   double get timeLeft => math.max(0, cfg.duration - elapsed);

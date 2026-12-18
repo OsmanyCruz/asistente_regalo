@@ -193,6 +193,27 @@ class _FamilyCaptchaScreenState extends State<FamilyCaptchaScreen> {
         ],
       );
     }
+    if (context.isPortrait) {
+      return Column(
+        children: [
+          SizedBox(height: context.s(24)),
+          GlassPanel(
+            child: Text(
+              S.captchaQuestion,
+              textAlign: TextAlign.center,
+              style: AppText.body(context.s(28), weight: 800),
+            ),
+          ),
+          if (_cap.hintVisible)
+            Padding(
+              padding: EdgeInsets.only(top: context.s(8)),
+              child: _HintBanner(),
+            ),
+          SizedBox(height: context.s(8)),
+          Expanded(child: _card()),
+        ],
+      );
+    }
     return Row(
       children: [
         Expanded(
@@ -224,10 +245,13 @@ class _FamilyCaptchaScreenState extends State<FamilyCaptchaScreen> {
                   padding: EdgeInsets.only(top: context.s(8)),
                   child: _HintBanner(),
                 ),
-              Expanded(
-                flex: 4,
-                child: const Center(child: FittedBox(child: _SecurityEmblem())),
-              ),
+              if (!context.isShort)
+                const Expanded(
+                  flex: 4,
+                  child: Center(child: FittedBox(child: _SecurityEmblem())),
+                )
+              else
+                const Spacer(flex: 1),
             ],
           ),
         ),

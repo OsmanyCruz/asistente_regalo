@@ -108,7 +108,9 @@ class _RunawayArenaState extends State<RunawayArena> {
     builder: (context, box) {
       final bh = context.s(76) * 1.12;
       final anchor = widget.anchor ?? (Offset.zero & box.biggest);
-      final bw = math.min(anchor.width * 0.42, context.s(440));
+      final bw = context.isPortrait
+          ? anchor.width.clamp(0.0, context.s(520)).toDouble()
+          : math.min(anchor.width * 0.42, context.s(440));
       final btn = Size(bw, bh);
       // Orden: mamá, Osmany y por último «A mí»; juntos, centrados en la zona.
       final gap = bh * 0.3;

@@ -229,46 +229,40 @@ class _GiftSelectionScreenState extends State<GiftSelectionScreen> {
           SafeArea(
             child: Padding(
               padding: EdgeInsets.fromLTRB(pad, pad * 1.6, pad, pad),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 4,
-                    child: Center(
-                      child: FittedBox(
-                        child: JumpingGift(
-                          size: 320,
-                          celebrate: _phase == _Phase.win,
+              child: AdaptiveSplit(
+                flex: const [4, 6],
+                portraitFlex: const [3, 9],
+                gap: pad,
+                first: Center(
+                  child: FittedBox(
+                    child: JumpingGift(
+                      size: 320,
+                      celebrate: _phase == _Phase.win,
+                    ),
+                  ),
+                ),
+                second: Column(
+                  children: [
+                    Expanded(
+                      flex: 4,
+                      child: Narrator(
+                        key: ValueKey(
+                          _phase == _Phase.osmanyWait
+                              ? _Phase.osmanyChoice
+                              : _phase,
                         ),
+                        lines: _topLines,
+                        size: _phase == _Phase.question ? 36 : 32,
+                        extraHold: _phase == _Phase.win
+                            ? const {2: 1200}
+                            : const {},
+                        onDone: _topDone,
                       ),
                     ),
-                  ),
-                  SizedBox(width: pad),
-                  Expanded(
-                    flex: 6,
-                    child: Column(
-                      children: [
-                        Expanded(
-                          flex: 4,
-                          child: Narrator(
-                            key: ValueKey(
-                              _phase == _Phase.osmanyWait
-                                  ? _Phase.osmanyChoice
-                                  : _phase,
-                            ),
-                            lines: _topLines,
-                            size: _phase == _Phase.question ? 36 : 32,
-                            extraHold: _phase == _Phase.win
-                                ? const {2: 1200}
-                                : const {},
-                            onDone: _topDone,
-                          ),
-                        ),
-                        SizedBox(height: pad * 0.5),
-                        Expanded(flex: 6, child: _bottom(context)),
-                      ],
-                    ),
-                  ),
-                ],
+                    SizedBox(height: pad * 0.5),
+                    Expanded(flex: 6, child: _bottom(context)),
+                  ],
+                ),
               ),
             ),
           ),

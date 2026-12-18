@@ -196,29 +196,38 @@ class _DetectorReportScreenState extends State<DetectorReportScreen> {
             : const SizedBox.shrink(),
       ),
     );
+    final portrait = context.isPortrait;
     return Column(
       children: [
         Text(
           S.reportTitle,
-          style: AppText.title(context.s(46), color: AppColors.gold),
+          textAlign: TextAlign.center,
+          style: AppText.title(
+            context.s(portrait ? 40 : 46),
+            color: AppColors.gold,
+          ),
         ),
         SizedBox(height: context.s(6)),
         Expanded(
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(children: [for (var i = 0; i < 4; i++) row(i)]),
-              ),
-              Expanded(
-                child: Column(
+          child: portrait
+              ? Column(children: [for (var i = 0; i < 7; i++) row(i)])
+              : Row(
                   children: [
-                    for (var i = 4; i < 7; i++) row(i),
-                    const Expanded(child: SizedBox.shrink()),
+                    Expanded(
+                      child: Column(
+                        children: [for (var i = 0; i < 4; i++) row(i)],
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          for (var i = 4; i < 7; i++) row(i),
+                          const Expanded(child: SizedBox.shrink()),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-              ),
-            ],
-          ),
         ),
       ],
     );

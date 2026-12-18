@@ -278,10 +278,13 @@ class BigPop extends StatelessWidget {
       scale: 0.3 + 0.7 * v,
       child: Opacity(opacity: v.clamp(0, 1), child: child),
     ),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: AppText.title(context.s(size), color: color),
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: AppText.title(context.s(size), color: color),
+      ),
     ),
   );
 }

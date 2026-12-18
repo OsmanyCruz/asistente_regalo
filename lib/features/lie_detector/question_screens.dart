@@ -43,6 +43,27 @@ class OptionGrid extends StatelessWidget {
         onTap: () => onPick(i),
       ),
     );
+    if (context.isPortrait) {
+      // Móvil en vertical: una columna de botones anchos.
+      return Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < options.length; i++) ...[
+            if (i > 0) SizedBox(height: gap * 0.8),
+            SizedBox(
+              width: double.infinity,
+              child: BounceButton(
+                label: options[i],
+                color: _optColors[i % _optColors.length],
+                fontSize: 26,
+                height: 76,
+                onTap: () => onPick(i),
+              ),
+            ),
+          ],
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) => Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -85,9 +106,9 @@ class _QuestionFrame extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     child: Padding(
       padding: EdgeInsets.fromLTRB(
-        context.s(60),
-        context.s(56),
-        context.s(60),
+        context.isPortrait ? context.s(24) : context.s(60),
+        context.isPortrait ? context.s(44) : context.s(56),
+        context.isPortrait ? context.s(24) : context.s(60),
         context.s(30),
       ),
       child: Column(
@@ -363,11 +384,12 @@ class _ShowerQuestionScreenState extends State<ShowerQuestionScreen>
         return _clockView(context);
       case _ShowerPhase.deafBang:
         return Center(
-          child: Row(
+          child: Flex(
+            direction: context.isPortrait ? Axis.vertical : Axis.horizontal,
             mainAxisSize: MainAxisSize.min,
             children: [
               const BigPop(S.nutellaKitchen, size: 64),
-              SizedBox(width: context.s(24)),
+              SizedBox(width: context.s(24), height: context.s(12)),
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: 1),
                 duration: const Duration(milliseconds: 1000),
@@ -413,7 +435,8 @@ class _ShowerQuestionScreenState extends State<ShowerQuestionScreen>
     );
   }
 
-  Widget _clockView(BuildContext context) => Row(
+  Widget _clockView(BuildContext context) => Flex(
+    direction: context.isPortrait ? Axis.vertical : Axis.horizontal,
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
       AnimatedBuilder(
@@ -424,7 +447,7 @@ class _ShowerQuestionScreenState extends State<ShowerQuestionScreen>
           t: Curves.easeIn.transform(_clock.value) * 14,
         ),
       ),
-      SizedBox(width: context.s(36)),
+      SizedBox(width: context.s(36), height: context.s(12)),
       SizedBox(
         width: context.s(420),
         height: context.s(90),

@@ -113,101 +113,91 @@ class _GiftLocationState extends State<_GiftLocation>
       child: SafeArea(
         child: Padding(
           padding: EdgeInsets.all(context.s(40)),
-          child: Row(
-            children: [
-              Expanded(
-                flex: 5,
-                child: Center(
-                  child: FittedBox(
-                    child: AnimatedRadar(found: _found, size: 420),
+          child: AdaptiveSplit(
+            flex: const [5, 5],
+            portraitFlex: const [5, 4],
+            gap: context.s(30),
+            first: Center(
+              child: FittedBox(child: AnimatedRadar(found: _found, size: 420)),
+            ),
+            second: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                GlassPanel(
+                  color: _found ? AppColors.gold : AppColors.night,
+                  child: SizedBox(
+                    height: context.s(120),
+                    width: double.infinity,
+                    child: Center(
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        transitionBuilder: (c, a) => ScaleTransition(
+                          scale: a,
+                          child: FadeTransition(opacity: a, child: c),
+                        ),
+                        child: FittedBox(
+                          key: ValueKey(text),
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            text,
+                            textAlign: TextAlign.center,
+                            style: AppText.title(
+                              context.s(38),
+                              color: _found
+                                  ? AppColors.gold
+                                  : AppColors.warmWhite,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(width: context.s(30)),
-              Expanded(
-                flex: 5,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    GlassPanel(
-                      color: _found ? AppColors.gold : AppColors.night,
-                      child: SizedBox(
-                        height: context.s(120),
-                        width: double.infinity,
-                        child: Center(
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
-                            transitionBuilder: (c, a) => ScaleTransition(
-                              scale: a,
-                              child: FadeTransition(opacity: a, child: c),
-                            ),
-                            child: FittedBox(
-                              key: ValueKey(text),
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                text,
-                                textAlign: TextAlign.center,
-                                style: AppText.title(
-                                  context.s(38),
-                                  color: _found
-                                      ? AppColors.gold
-                                      : AppColors.warmWhite,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: context.s(24)),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: AnimatedBuilder(
-                        animation: _p,
-                        builder: (_, _) => Stack(
-                          children: [
-                            Container(
-                              height: context.s(26),
-                              color: Colors.black.withValues(alpha: 0.4),
-                            ),
-                            FractionallySizedBox(
-                              widthFactor: _p.value.clamp(0.02, 1),
-                              child: Container(
-                                height: context.s(26),
-                                decoration: const BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: [AppColors.green, AppColors.gold],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: context.s(14)),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                SizedBox(height: context.s(24)),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: AnimatedBuilder(
+                    animation: _p,
+                    builder: (_, _) => Stack(
                       children: [
-                        for (var i = 0; i < 3; i++)
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.s(8),
-                            ),
-                            child: Icon(
-                              _msg >= i || _found
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_unchecked,
-                              color: AppColors.green,
-                              size: context.s(30),
+                        Container(
+                          height: context.s(26),
+                          color: Colors.black.withValues(alpha: 0.4),
+                        ),
+                        FractionallySizedBox(
+                          widthFactor: _p.value.clamp(0.02, 1),
+                          child: Container(
+                            height: context.s(26),
+                            decoration: const BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [AppColors.green, AppColors.gold],
+                              ),
                             ),
                           ),
+                        ),
                       ],
                     ),
+                  ),
+                ),
+                SizedBox(height: context.s(14)),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < 3; i++)
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: context.s(8)),
+                        child: Icon(
+                          _msg >= i || _found
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                          color: AppColors.green,
+                          size: context.s(30),
+                        ),
+                      ),
                   ],
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -243,72 +233,63 @@ class _SantaCluesState extends State<_SantaClues> {
           SafeArea(
             child: Padding(
               padding: EdgeInsets.all(context.s(40)),
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Center(
-                      child: FittedBox(
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0, end: isClue ? 1 : 0.0),
-                          duration: const Duration(milliseconds: 500),
-                          builder: (_, v, _) => Transform.rotate(
-                            angle: -0.15 + v * 0.1,
-                            child: ArtIcon(Art.santaHat, size: 260),
-                          ),
-                        ),
+              child: AdaptiveSplit(
+                flex: const [3, 7],
+                portraitFlex: const [2, 8],
+                gap: 0,
+                first: Center(
+                  child: FittedBox(
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: isClue ? 1 : 0.0),
+                      duration: const Duration(milliseconds: 500),
+                      builder: (_, v, _) => Transform.rotate(
+                        angle: -0.15 + v * 0.1,
+                        child: ArtIcon(Art.santaHat, size: 260),
                       ),
                     ),
                   ),
-                  Expanded(
-                    flex: 7,
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: Narrator(
-                            key: const ValueKey('clue-lines'),
-                            lines: lines,
-                            size: 38,
-                            extraHold: const {5: 1500, 6: 700},
-                            onLine: (i) {
-                              AudioService.instance.sfx(
-                                i >= S.clueIntro.length
-                                    ? Sfx.magic
-                                    : Sfx.select,
-                                volume: 0.6,
-                              );
-                              if (mounted) {
-                                WidgetsBinding.instance.addPostFrameCallback((
-                                  _,
-                                ) {
-                                  if (mounted) setState(() => _line = i);
-                                });
-                              }
-                            },
-                            onDone: () => setState(() => _done = true),
-                          ),
-                        ),
-                        SizedBox(
-                          height: context.s(120),
-                          child: _done
-                              ? DelayedReveal(
-                                  child: BounceButton(
-                                    label: S.iKnow,
-                                    color: AppColors.red,
-                                    fontSize: 34,
-                                    height: 86,
-                                    minWidth: 400,
-                                    onTap: () => widget.controller.advance(
-                                      AdventureStage.santaClues,
-                                    ),
-                                  ),
-                                )
-                              : null,
-                        ),
-                      ],
+                ),
+                second: Column(
+                  children: [
+                    Expanded(
+                      child: Narrator(
+                        key: const ValueKey('clue-lines'),
+                        lines: lines,
+                        size: 38,
+                        extraHold: const {5: 1500, 6: 700},
+                        onLine: (i) {
+                          AudioService.instance.sfx(
+                            i >= S.clueIntro.length ? Sfx.magic : Sfx.select,
+                            volume: 0.6,
+                          );
+                          if (mounted) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              if (mounted) setState(() => _line = i);
+                            });
+                          }
+                        },
+                        onDone: () => setState(() => _done = true),
+                      ),
                     ),
-                  ),
-                ],
+                    SizedBox(
+                      height: context.s(120),
+                      child: _done
+                          ? DelayedReveal(
+                              child: BounceButton(
+                                label: S.iKnow,
+                                color: AppColors.red,
+                                fontSize: 34,
+                                height: 86,
+                                minWidth: 400,
+                                onTap: () => widget.controller.advance(
+                                  AdventureStage.santaClues,
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -357,7 +338,7 @@ class _EmotionalState extends State<_Emotional> {
               extraHold: const {0: 1200, 1: 1500},
               onDone: () {
                 // Tiempo suficiente para leer el mensaje completo.
-                _t = Timer(DevConfig.dur(3200), () {
+                _t = Timer(DevConfig.dur(5500), () {
                   if (mounted) {
                     widget.controller.advance(AdventureStage.emotionalMessage);
                   }
@@ -425,20 +406,26 @@ class _ChristmasEndingState extends State<ChristmasEnding> {
           alignment: Alignment.bottomLeft,
           child: Padding(
             padding: EdgeInsets.all(context.s(12)),
-            child: ArtIcon(Art.tree, size: context.s(210)),
+            child: ArtIcon(
+              Art.tree,
+              size: context.s(context.isPortrait ? 120 : 210),
+            ),
           ),
         ),
         Align(
           alignment: Alignment.bottomRight,
           child: Padding(
             padding: EdgeInsets.all(context.s(12)),
-            child: ArtIcon(Art.tree, size: context.s(210)),
+            child: ArtIcon(
+              Art.tree,
+              size: context.s(context.isPortrait ? 120 : 210),
+            ),
           ),
         ),
         SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: context.s(120),
+              horizontal: context.isPortrait ? context.s(28) : context.s(120),
               vertical: context.s(30),
             ),
             child: Column(
