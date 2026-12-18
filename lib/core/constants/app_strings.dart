@@ -197,12 +197,7 @@ class S {
     'Piénsalo muy bien.',
     'Solo puedes elegir UNA cosa para pasar toda la tarde.',
   ];
-  static const q3Options = [
-    'Roblox',
-    'K-pop',
-    'Robleis',
-    'Nutella',
-  ];
+  static const q3Options = ['Roblox', 'K-pop', 'Robleis', 'Nutella'];
   static const q3Sure = '¿Estás completamente segura? 👀';
   static const q3Yes = 'SÍ, SEGURÍSIMA';
   static const q3Change = 'ESPERA, QUIERO CAMBIAR';

@@ -54,6 +54,7 @@ class _DetectorReportScreenState extends State<DetectorReportScreen> {
   _Phase _phase = _Phase.processing;
   int _revealed = 0;
   bool _hearts = false;
+  bool _visible = true;
   bool _endDone = false;
   bool _disposed = false;
 
@@ -74,7 +75,10 @@ class _DetectorReportScreenState extends State<DetectorReportScreen> {
     await _wait(500);
     for (var i = 0; i < _kinds.length; i++) {
       if (_disposed) return;
-      setState(() => _revealed = i + 1);
+      setState(() {
+        _revealed = i + 1;
+        _visible = true;
+      });
       final a = AudioService.instance;
       switch (_kinds[i]) {
         case _Kind.infiniteHeart:
@@ -94,7 +98,12 @@ class _DetectorReportScreenState extends State<DetectorReportScreen> {
         default:
           a.sfx(Sfx.collect);
       }
-      await _wait(_durations[i] + 450);
+      await _wait(_durations[i] + 600);
+      if (i < _kinds.length - 1) {
+        if (_disposed) return;
+        setState(() => _visible = false);
+        await _wait(450);
+      }
     }
     await _wait(1200);
     if (_disposed) return;
@@ -178,55 +187,45 @@ class _DetectorReportScreenState extends State<DetectorReportScreen> {
   }
 
   Widget _body(BuildContext context) {
-    Widget row(int i) => Expanded(
-      child: Padding(
-        padding: EdgeInsets.symmetric(
-          vertical: context.s(5),
-          horizontal: context.s(6),
-        ),
-        child: _revealed > i
-            ? _ReportRow(
-                key: ValueKey('row$i'),
-                kind: _kinds[i],
-                emoji: S.reportRows[i].$1,
-                label: S.reportRows[i].$2,
-                color: _colors[i],
-                durationMs: _durations[i],
-              )
-            : const SizedBox.shrink(),
-      ),
-    );
-    final portrait = context.isPortrait;
+    final i = (_revealed - 1).clamp(0, _kinds.length - 1);
     return Column(
       children: [
-        Text(
-          S.reportTitle,
-          textAlign: TextAlign.center,
-          style: AppText.title(
-            context.s(portrait ? 40 : 46),
-            color: AppColors.gold,
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.s(56)),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              S.reportTitle,
+              style: AppText.title(context.s(34), color: AppColors.gold),
+            ),
           ),
         ),
-        SizedBox(height: context.s(6)),
+        SizedBox(height: context.s(10)),
         Expanded(
-          child: portrait
-              ? Column(children: [for (var i = 0; i < 7; i++) row(i)])
-              : Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        children: [for (var i = 0; i < 4; i++) row(i)],
+          child: _revealed == 0
+              ? const SizedBox.shrink()
+              : Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: context.s(720),
+                      maxHeight: context.s(520),
+                    ),
+                    child: AnimatedOpacity(
+                      opacity: _visible ? 1 : 0,
+                      duration: const Duration(milliseconds: 300),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: context.s(8)),
+                        child: _ReportRow(
+                          key: ValueKey('row$i'),
+                          kind: _kinds[i],
+                          emoji: S.reportRows[i].$1,
+                          label: S.reportRows[i].$2,
+                          color: _colors[i],
+                          durationMs: _durations[i],
+                        ),
                       ),
                     ),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          for (var i = 4; i < 7; i++) row(i),
-                          const Expanded(child: SizedBox.shrink()),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
         ),
       ],
@@ -313,76 +312,62 @@ class _ReportRowState extends State<_ReportRow>
       final heart = widget.kind == _Kind.infiniteHeart && over > 0;
       return LayoutBuilder(
         builder: (context, box) {
-          final h = box.maxHeight.clamp(30.0, 160.0);
+          final h = math.min(box.maxHeight, 460.0).clamp(120.0, 460.0);
           return Container(
             padding: EdgeInsets.symmetric(
-              horizontal: h * 0.18,
-              vertical: h * 0.08,
+              horizontal: h * 0.06,
+              vertical: h * 0.05,
             ),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.35),
-              borderRadius: BorderRadius.circular(h * 0.28),
+              borderRadius: BorderRadius.circular(h * 0.08),
               border: Border.all(
-                color: widget.color.withValues(alpha: 0.6),
-                width: 2,
+                color: widget.color.withValues(alpha: 0.7),
+                width: 3,
               ),
             ),
-            child: Row(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Text(widget.emoji, style: TextStyle(fontSize: h * 0.42)),
-                SizedBox(width: h * 0.15),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          widget.label,
-                          style: AppText.body(h * 0.22, weight: 800),
-                        ),
-                      ),
-                      SizedBox(height: h * 0.06),
-                      SizedBox(
-                        height: h * 0.3,
-                        child: heart
-                            ? _HeartBurst(t: over, h: h * 0.3)
-                            : CustomPaint(
-                                size: Size.infinite,
-                                painter: _BarPainter(
-                                  fill,
-                                  widget.kind == _Kind.overflow ? over : 0,
-                                  widget.color,
-                                  widget.kind == _Kind.tiny,
-                                ),
-                              ),
-                      ),
-                    ],
+                Text(widget.emoji, style: TextStyle(fontSize: h * 0.2)),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      widget.label,
+                      textAlign: TextAlign.center,
+                      style: AppText.title(h * 0.095, color: Colors.white),
+                    ),
                   ),
                 ),
                 SizedBox(
-                  width:
-                      h * 0.2 + (widget.kind == _Kind.overflow ? h * 0.35 : 0),
-                ),
-                SizedBox(
-                  width: h * 1.35,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: heart
-                        ? Text(
-                            S.infinite,
-                            style: AppText.title(
-                              h * 0.42,
-                              color: AppColors.pink,
-                            ),
-                          )
-                        : Text(
-                            text,
-                            style: AppText.title(h * 0.4, color: widget.color),
+                  height: h * 0.1,
+                  width: double.infinity,
+                  child: heart
+                      ? _HeartBurst(t: over, h: h * 0.1)
+                      : Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: widget.kind == _Kind.overflow ? 0 : 0,
                           ),
+                          child: CustomPaint(
+                            size: Size.infinite,
+                            painter: _BarPainter(
+                              fill,
+                              widget.kind == _Kind.overflow ? over : 0,
+                              widget.color,
+                              widget.kind == _Kind.tiny,
+                            ),
+                          ),
+                        ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    heart ? S.infinite : text,
+                    style: AppText.title(
+                      h * 0.2,
+                      color: heart ? AppColors.pink : widget.color,
+                    ),
                   ),
                 ),
               ],

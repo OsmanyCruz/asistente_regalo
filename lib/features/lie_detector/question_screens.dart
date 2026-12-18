@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -725,60 +726,73 @@ class _ImpossibleDecisionScreenState extends State<ImpossibleDecisionScreen> {
         body = SafeArea(
           child: Padding(
             padding: EdgeInsets.all(context.s(40)),
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 4,
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0.6, end: 1),
-                    duration: const Duration(milliseconds: 700),
-                    curve: Curves.elasticOut,
-                    builder: (_, v, child) =>
-                        Transform.scale(scale: v, child: child),
-                    child: _card(context, _chosen, big: true),
+            child: AdaptiveSplit(
+              flex: const [4, 5],
+              portraitFlex: const [4, 5],
+              gap: context.s(30),
+              first: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: context.s(300),
+                    maxHeight: context.s(300),
+                  ),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.6, end: 1),
+                      duration: const Duration(milliseconds: 700),
+                      curve: Curves.elasticOut,
+                      builder: (_, v, child) =>
+                          Transform.scale(scale: v, child: child),
+                      child: _card(context, _chosen, big: true),
+                    ),
                   ),
                 ),
-                SizedBox(width: context.s(40)),
-                Expanded(
-                  flex: 5,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Narrator(
-                          key: const ValueKey('d-sure'),
-                          lines: const [S.q3Sure],
-                          size: 42,
-                          onDone: () => setState(() => _ready = true),
-                        ),
-                      ),
-                      SizedBox(
-                        height: context.s(190),
-                        child: _ready
-                            ? DelayedReveal(
-                                child: Column(
-                                  children: [
-                                    BounceButton(
-                                      label: S.q3Yes,
-                                      color: AppColors.green,
-                                      minWidth: 420,
-                                      onTap: () => _go(_DecPhase.thinking),
-                                    ),
-                                    SizedBox(height: context.s(14)),
-                                    BounceButton(
-                                      label: S.q3Change,
-                                      color: AppColors.red,
-                                      minWidth: 420,
-                                      onTap: () => _go(_DecPhase.pick),
-                                    ),
-                                  ],
+              ),
+              second: Column(
+                children: [
+                  Expanded(
+                    child: Narrator(
+                      key: const ValueKey('d-sure'),
+                      lines: const [S.q3Sure],
+                      size: 34,
+                      onDone: () => setState(() => _ready = true),
+                    ),
+                  ),
+                  SizedBox(
+                    height: context.s(210),
+                    child: _ready
+                        ? DelayedReveal(
+                            child: Column(
+                              children: [
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: BounceButton(
+                                    label: S.q3Yes,
+                                    color: AppColors.green,
+                                    fontSize: 26,
+                                    height: 72,
+                                    onTap: () => _go(_DecPhase.thinking),
+                                  ),
                                 ),
-                              )
-                            : null,
-                      ),
-                    ],
+                                SizedBox(height: context.s(16)),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: BounceButton(
+                                    label: S.q3Change,
+                                    color: AppColors.red,
+                                    fontSize: 26,
+                                    height: 72,
+                                    onTap: () => _go(_DecPhase.pick),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : null,
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -798,24 +812,45 @@ class _ImpossibleDecisionScreenState extends State<ImpossibleDecisionScreen> {
             children: [
               Expanded(
                 flex: 4,
-                child: Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (var i = 0; i < 4; i++)
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0, end: 1),
-                          duration: Duration(milliseconds: 600 + i * 450),
-                          curve: Curves.elasticOut,
-                          builder: (_, v, child) =>
-                              Transform.scale(scale: v, child: child),
-                          child: Padding(
-                            padding: EdgeInsets.all(context.s(10)),
-                            child: ArtIcon(_decArts[i], size: context.s(150)),
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final cell = math.min(
+                      context.s(170),
+                      math.min(box.maxWidth / 2, box.maxHeight / 2),
+                    );
+                    Widget icon(int i) => TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0, end: 1),
+                      duration: Duration(milliseconds: 600 + i * 450),
+                      curve: Curves.elasticOut,
+                      builder: (_, v, child) =>
+                          Transform.scale(scale: v, child: child),
+                      child: SizedBox(
+                        width: cell,
+                        height: cell,
+                        child: Padding(
+                          padding: EdgeInsets.all(cell * 0.08),
+                          child: FittedBox(
+                            child: ArtIcon(_decArts[i], size: 150),
                           ),
                         ),
-                    ],
-                  ),
+                      ),
+                    );
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [icon(0), icon(1)],
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [icon(2), icon(3)],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
               Expanded(
