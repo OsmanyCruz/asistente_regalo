@@ -184,6 +184,9 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
     if (_phase != _G.playing || _paused) return;
     // La cesta va exactamente donde está el dedo, sin retraso ni suavizado.
     e.setBasketX(ev.localPosition.dx);
+    // En vertical la cesta queda justo encima del dedo para que se vea.
+    final lift = ev.kind == PointerDeviceKind.mouse ? 0.5 : 1.2;
+    e.setBasketTop(ev.localPosition.dy - e.basketH * lift);
     _frame.value++;
   }
 

@@ -115,7 +115,11 @@ class NutellaEngine {
   double get basketW =>
       width * cfg.basketFraction * difficulty.basketScale * _boost;
   double get basketH => basketW * 0.62;
-  double get basketTop => height - basketH - height * 0.035;
+  double get _floorTop => height - basketH - height * 0.035;
+
+  /// Altura de la cesta: por defecto abajo; sigue al dedo en vertical también.
+  double? _topY;
+  double get basketTop => _topY ?? _floorTop;
   double get timeLeft => math.max(0, cfg.duration - elapsed);
   bool get won => score >= cfg.target;
 
@@ -129,6 +133,12 @@ class NutellaEngine {
   // ---------------------------------------------------------------- control
 
   void moveBasket(double dx) => setBasketX(basketX + dx);
+
+  /// Coloca la cesta con su borde superior en [y] (dentro de la pantalla).
+  void setBasketTop(double y) {
+    final minTop = height * 0.04;
+    _topY = y.clamp(minTop, math.max(minTop, _floorTop)).toDouble();
+  }
 
   void setBasketX(double x) {
     final half = basketW / 2;

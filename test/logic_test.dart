@@ -187,6 +187,22 @@ void main() {
       );
     });
 
+    test('la cesta también sube con el dedo y atrapa a esa altura', () {
+      final e = engine();
+      e.setBasketX(200);
+      e.setBasketTop(e.height * 0.4);
+      expect(e.basketTop, closeTo(e.height * 0.4, 1));
+      e.spawnItem(ItemKind.mic, 200, y: e.basketTop - 60, fall: 0.5);
+      for (var i = 0; i < 20; i++) {
+        e.update(0.05);
+      }
+      expect(e.score, 15);
+      e.setBasketTop(-500);
+      expect(e.basketTop, greaterThanOrEqualTo(0));
+      e.setBasketTop(99999);
+      expect(e.basketTop, lessThan(e.height));
+    });
+
     test('un tirón de FPS no atraviesa la cesta', () {
       final e = engine();
       e.spawnItem(ItemKind.mic, e.basketX, y: e.basketTop - 200, fall: 0.5);
