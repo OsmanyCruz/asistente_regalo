@@ -21,7 +21,7 @@ class S {
     'Tienes que ser más rápida.',
     '¿Y si mejor se lo damos a tu mamá? 🤔',
     'JAJAJAJA, me estoy entreteniendo mucho.',
-    'Bueno, bueno, ya me dio pena.',
+    '¡Vale, vale! Esta vez te dejo. 😄',
   ];
 
   static const momChoice = [
