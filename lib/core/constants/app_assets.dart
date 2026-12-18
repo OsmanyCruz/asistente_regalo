@@ -7,7 +7,9 @@ enum Music {
   epicShower('epic_shower'),
   finale('christmas_final'),
   // Pista de baile de la tía Javi: archivo sustituible (si falta, se usa otra).
-  kpop('kpop_dance', 'mp3');
+  kpop('kpop_dance', 'mp3'),
+  // Salsa original generada con tool/gen_audio.dart (pista por defecto).
+  salsa('dance_salsa');
 
   const Music(this.file, [this.ext = 'wav']);
   final String file;

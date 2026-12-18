@@ -139,14 +139,14 @@ class AudioService {
     }
   }
 
-  /// Elige la pista de baile: la canción local si existe y, si no, otra
-  /// pista del juego. Nunca falla.
+  /// Elige la pista de baile: tu canción (kpop_dance.mp3) si existe y, si no,
+  /// la salsa original incluida. Nunca falla.
   Future<Music> resolveDanceTrack() async {
     try {
       await rootBundle.load('assets/${Music.kpop.source}');
       return Music.kpop;
     } catch (_) {
-      return Music.arcade;
+      return Music.salsa;
     }
   }
 

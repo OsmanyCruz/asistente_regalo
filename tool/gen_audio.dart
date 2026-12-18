@@ -728,6 +728,163 @@ Float64List songArcade() {
   return loopFold(main, loop);
 }
 
+// Salsa original para el baile con la tía Javi (100 bpm, son clave 3-2).
+// Progresión Am - Dm - E7 - Am; 8 compases en bucle (19,2 s).
+Float64List songSalsa() {
+  final spb = 60 / 100;
+  const bars = 8;
+  final loop = bars * 4 * spb;
+  final m = newMix(loop);
+  final st = spb / 4; // un 16avo
+
+  // chords por compás (midi, voicing medio) y raíz del bajo
+  const chords = <List<int>>[
+    [57, 60, 64, 69], // Am
+    [57, 62, 65, 69], // Dm
+    [56, 59, 62, 64], // E7
+    [57, 60, 64, 69], // Am
+  ];
+  const roots = [45, 38, 40, 45];
+  const fifths = [52, 45, 47, 52];
+
+  final conga = tone(190, 0.18, decay: 16, a: 0.002, r: 0.02);
+  final congaHi = tone(310, 0.12, decay: 22, a: 0.002, r: 0.02);
+  final slapC = hp(Float64List.fromList(rim()), 1500);
+  final cow = tone(
+    780,
+    0.16,
+    wave: 1,
+    duty: 0.35,
+    decay: 26,
+    a: 0.001,
+    r: 0.02,
+    lpHz: 3200,
+  );
+  final cowLow = tone(
+    560,
+    0.16,
+    wave: 1,
+    duty: 0.35,
+    decay: 26,
+    a: 0.001,
+    r: 0.02,
+    lpHz: 2600,
+  );
+  final clave = tone(2100, 0.07, decay: 45, a: 0.0008, r: 0.01);
+
+  for (var bar = 0; bar < bars; bar++) {
+    final c = bar % 4;
+    final t0 = bar * 4 * spb;
+    // clave 3-2: compás par 0,3,6 ; impar 4,8
+    final claveSteps = bar.isEven ? [0, 3, 6, 10, 12] : [4, 8];
+    // (versión sencilla: 3 golpes + 2 golpes)
+    for (final s in (bar.isEven ? [0, 3, 6] : [4, 8])) {
+      m.add(clave, t0 + s * st, 0.55);
+    }
+    if (claveSteps.isEmpty) continue;
+    // campana en corcheas
+    for (var s = 0; s < 16; s += 2) {
+      m.add((s % 4 == 0) ? cow : cowLow, t0 + s * st, bar >= 2 ? 0.16 : 0.0);
+    }
+    // conga tumbao: slap en 2 y 4, abiertas en el "y"
+    for (final s in [2, 6, 8, 12, 14]) {
+      m.add(
+        s == 4 || s == 12 ? slapC : (s.isEven && s != 8 ? congaHi : conga),
+        t0 + s * st,
+        0.42,
+      );
+    }
+    m.add(slapC, t0 + 4 * st, 0.3);
+    m.add(slapC, t0 + 12 * st, 0.3);
+    // bajo tumbao: anticipa el tiempo 3 y el 1 siguiente
+    m.add(
+      tone(mtof(roots[c]), spb * 0.9, decay: 3.2, a: 0.004, r: 0.04, lpHz: 700),
+      t0 + 6 * st,
+      0.95,
+    );
+    m.add(
+      tone(mtof(fifths[c]), spb * 0.5, decay: 4, a: 0.004, r: 0.04, lpHz: 700),
+      t0 + 8 * st,
+      0.8,
+    );
+    m.add(
+      tone(mtof(roots[c]), spb * 0.45, decay: 4, a: 0.004, r: 0.04, lpHz: 700),
+      t0 + 14 * st,
+      0.8,
+    );
+    // piano montuno sincopado
+    final ch = chords[c];
+    final order = [0, 2, 1, 3, 2, 1];
+    final steps = [0, 3, 6, 8, 11, 14];
+    for (var k = 0; k < steps.length; k++) {
+      m.add(
+        pluck(mtof(ch[order[k]] + 12), spb * 0.4, bright: 3800, decay: 7),
+        t0 + steps[k] * st,
+        0.42,
+      );
+    }
+    // timbal / güiro suave: hi-hat
+    for (var s = 0; s < 16; s += 2) {
+      m.add(hat(), t0 + s * st, 0.07);
+    }
+    // metales: golpes en los compases 3-4 y 7-8
+    if (bar % 4 >= 2) {
+      for (final s in [0, 6, 10]) {
+        for (final n in [ch[0] + 12, ch[1] + 12, ch[3]]) {
+          m.add(
+            tone(
+              mtof(n),
+              spb * 0.32,
+              wave: 2,
+              a: 0.01,
+              r: 0.05,
+              lpHz: 2300,
+              vib: 0.004,
+            ),
+            t0 + s * st,
+            0.1,
+          );
+        }
+      }
+    }
+  }
+
+  // melodía alegre en la segunda mitad (compases 5-8), notas de La menor
+  const melody = <List<num>>[
+    [81, .5],
+    [84, .5],
+    [88, 1],
+    [86, .5],
+    [84, .5],
+    [81, 1],
+    [77, .5],
+    [81, .5],
+    [84, 1],
+    [83, .5],
+    [81, .5],
+    [77, 1],
+    [76, .5],
+    [80, .5],
+    [83, 1],
+    [80, .5],
+    [83, .5],
+    [86, 1],
+    [84, 1.5],
+    [81, .5],
+    [81, 2],
+  ];
+  seq(
+    m,
+    spb,
+    16,
+    melody,
+    (f, d) => tone(f, d, wave: 2, a: 0.01, r: 0.05, lpHz: 3000, vib: 0.006),
+    0.2,
+    legato: 0.85,
+  );
+  return loopFold(m, loop);
+}
+
 Float64List songEpic() {
   const spb = 0.4; // 150 bpm
   const loop = 64 * spb;
@@ -1354,7 +1511,7 @@ void writeWav(String path, Float64List x) {
   File(path).writeAsBytesSync(bd.buffer.asUint8List());
 }
 
-void main() {
+void main(List<String> args) {
   Directory('assets/audio/music').createSync(recursive: true);
   Directory('assets/audio/sfx').createSync(recursive: true);
   final music = <String, Float64List Function()>{
@@ -1364,6 +1521,7 @@ void main() {
     'arcade': songArcade,
     'epic_shower': songEpic,
     'christmas_final': songFinal,
+    'dance_salsa': songSalsa,
   };
   final sfx = <String, Float64List Function()>{
     'button': sfxButton,
@@ -1389,6 +1547,12 @@ void main() {
     'heartbeat': sfxHeartbeat,
     'confetti': sfxConfetti,
   };
+  if (args.contains('salsa')) {
+    final x = songSalsa();
+    writeWav('assets/audio/music/dance_salsa.wav', x);
+    stdout.writeln('dance_salsa.wav ${(x.length / sr).toStringAsFixed(2)}s');
+    return;
+  }
   music.forEach((name, fn) {
     final x = fn();
     writeWav('assets/audio/music/$name.wav', x);
