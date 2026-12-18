@@ -146,6 +146,7 @@ class M {
   ];
   static const m5Big = '¡CACHIPÚN!';
   static const m5Vs = ['AGUSTINA', 'VS.', 'TÍO MARCE'];
+  static const m5Next = '⚔️ ¡SEGUIR!';
   static const m5Rule = 'Debes jugar al cachipún hasta conseguir ganarle.';
   static const m5Start = '⚔️ ¡QUE COMIENCE EL DUELO!';
   static String round(int n) => 'RONDA $n';

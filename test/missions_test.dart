@@ -213,6 +213,11 @@ void main() {
       await t.pumpWidget(
         MaterialApp(home: FamilyMissionsScreen(controller: c)),
       );
+      await _tapNarr(t, () => find.text(M.m5Next).evaluate().isNotEmpty, 300);
+      await t.pump(const Duration(seconds: 3));
+      expect(find.text(M.m5Big), findsOneWidget);
+      await t.tap(find.text(M.m5Next));
+      await t.pump(const Duration(seconds: 1));
       await _tapNarr(t, () => find.text(M.m5Start).evaluate().isNotEmpty, 300);
       await t.pump(const Duration(seconds: 3));
       await t.tap(find.text(M.m5Start));

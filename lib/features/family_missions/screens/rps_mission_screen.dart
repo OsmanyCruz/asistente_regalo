@@ -36,6 +36,7 @@ class _RpsMissionScreenState extends State<RpsMissionScreen> {
   _R _p = _R.lines;
   int _round = 1;
   bool _winReady = false;
+  bool _bigReady = false;
   bool _locked = false; // evita doble pulsación de resultados
   final List<Timer> _timers = [];
 
@@ -69,7 +70,7 @@ class _RpsMissionScreenState extends State<RpsMissionScreen> {
     a.sfx(Sfx.heartbeat, volume: 0.9);
     setState(() => _p = _R.big);
     _after(700, () => a.sfx(Sfx.counter, volume: 0.8));
-    _after(2600, () => setState(() => _p = _R.vs));
+    _after(1800, () => setState(() => _bigReady = true));
   }
 
   void _result(_R r) {
@@ -312,15 +313,40 @@ class _RpsMissionScreenState extends State<RpsMissionScreen> {
         lines: M.m5Lines,
         merge: false,
         size: 40,
+        holdAtEnd: true,
         onLine: (i) =>
             AudioService.instance.sfx(Sfx.heartbeat, volume: 0.5 + 0.1 * i),
         onDone: _toBig,
       ),
-      _R.big => Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: BigPop(M.m5Big, size: 130),
-        ),
+      _R.big => Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: BigPop(M.m5Big, size: 130),
+              ),
+            ),
+          ),
+          SizedBox(
+            height: context.s(120),
+            child: _bigReady
+                ? DelayedReveal(
+                    child: BounceButton(
+                      label: M.m5Next,
+                      color: AppColors.red,
+                      fontSize: 32,
+                      minWidth: 320,
+                      onTap: () {
+                        if (_p != _R.big) return;
+                        AudioService.instance.sfx(Sfx.whoosh);
+                        setState(() => _p = _R.vs);
+                      },
+                    ),
+                  )
+                : null,
+          ),
+        ],
       ),
       _R.vs => _vsScreen(context),
       _R.board => _board(context),
