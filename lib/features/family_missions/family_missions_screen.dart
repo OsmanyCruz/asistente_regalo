@@ -7,6 +7,9 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_config.dart';
 import '../../core/services/audio_service.dart';
+import '../../core/theme/app_colors.dart';
+import '../../core/widgets/animated_button.dart';
+import '../../core/widgets/animated_dialogue.dart';
 import '../adventure/adventure_controller.dart';
 import '../debug/dev_hooks.dart';
 import 'config/family_missions_strings.dart';
@@ -37,6 +40,8 @@ class _FamilyMissionsScreenState extends State<FamilyMissionsScreen> {
   String? _banner;
   bool _celebrate = false;
   bool _advanced = false;
+  bool _briefing = true;
+  bool _briefReady = false;
   final List<Timer> _timers = [];
 
   @override
@@ -74,6 +79,7 @@ class _FamilyMissionsScreenState extends State<FamilyMissionsScreen> {
   void _applyDebugStart() {
     final s = DevHooks.missionStart;
     DevHooks.missionStart = null;
+    if (s != null) _briefing = false;
     if (s == null || s == 'map') return;
     if (s == 'all') {
       _missions.debugCompleteAll();
@@ -149,8 +155,44 @@ class _FamilyMissionsScreenState extends State<FamilyMissionsScreen> {
     };
   }
 
+  /// Antes de la primera misión: se explica que cada una necesita la
+  /// confirmación de un familiar.
+  Widget _briefingView(BuildContext context) => MissionScene(
+    child: Column(
+      children: [
+        Expanded(
+          child: Narrator(
+            key: const ValueKey('briefing'),
+            lines: M.briefing,
+            merge: false,
+            size: 40,
+            onDone: () => setState(() => _briefReady = true),
+          ),
+        ),
+        SizedBox(
+          height: 120,
+          child: _briefReady
+              ? DelayedReveal(
+                  child: BounceButton(
+                    label: M.briefingButton,
+                    color: AppColors.green,
+                    fontSize: 32,
+                    minWidth: 340,
+                    onTap: () {
+                      if (!_briefing) return;
+                      setState(() => _briefing = false);
+                    },
+                  ),
+                )
+              : null,
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (_briefing) return _briefingView(context);
     if (_open != null) return _mission(_open!);
     return MissionScene(
       child: ListenableBuilder(

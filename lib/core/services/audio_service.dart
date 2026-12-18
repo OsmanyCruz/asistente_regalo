@@ -51,10 +51,34 @@ class AudioService {
     if (m == null) return;
     // Primer gesto: se reinicia siempre. Después, solo si la pista falló y
     // se quedó sin reproductor (así la música vuelve en cualquier escena).
-    if (first || _music == null) {
+    if (first || _music == null || _current == null) {
       _current = null;
       await playMusic(m);
     }
+  }
+
+  /// Operaciones de música en curso (arranque / parada).
+  int _ops = 0;
+  Timer? _watchdog;
+
+  /// Vigilante: si la música debería sonar y se quedó parada, sin reproductor
+  /// o con el volumen atascado en 0, la repara sin esperar a un cambio de escena.
+  void startWatchdog() {
+    _watchdog ??= Timer.periodic(const Duration(milliseconds: 1500), (_) {
+      if (_off || _paused || _ops > 0) return;
+      final m = _wanted;
+      if (m == null) return;
+      if (_music == null || _current == null) {
+        _current = null;
+        unawaited(playMusic(m));
+        return;
+      }
+      if (_fade < 1) {
+        _fade = 1;
+        _applyMusicVolume();
+      }
+      unawaited(ensurePlaying());
+    });
   }
 
   bool _contextSet = false;
@@ -99,27 +123,31 @@ class AudioService {
     // sin reproductor (fallo anterior) se vuelve a intentar.
     if (_off) return;
     _wanted = m;
+    startWatchdog();
     if (_current == m && _music != null) {
       unawaited(ensurePlaying());
       return;
     }
-    await _configureContext();
+    unawaited(_configureContext());
     _current = m;
     final gen = ++_gen;
+    _ops++;
     try {
-      final old = _music;
-      if (old != null) {
+      // Un único reproductor persistente: los navegadores móviles (Safari/iOS)
+      // solo dejan sonar el elemento de audio que se "desbloqueó" con un toque,
+      // así que se reutiliza en vez de crear uno nuevo en cada escena.
+      var p = _music;
+      if (p != null) {
         await _ramp(0, 350, gen);
         if (gen != _gen) return;
-        _music = null;
-        await old.stop().catchError((_) {});
-        await old.dispose().catchError((_) {});
+        await p.stop().catchError((_) {});
+      } else {
+        p = AudioPlayer();
+        _music = p;
+        await p.setReleaseMode(ReleaseMode.loop);
       }
       if (gen != _gen) return;
       _fade = 0;
-      final p = AudioPlayer();
-      _music = p;
-      await p.setReleaseMode(ReleaseMode.loop);
       await p.setVolume(0);
       await p.play(AssetSource(m.source), volume: 0);
       if (startAtSec > 0) {
@@ -136,6 +164,8 @@ class AudioService {
         _music = null;
         unawaited(broken?.dispose().catchError((_) {}));
       }
+    } finally {
+      _ops--;
     }
   }
 
@@ -157,13 +187,15 @@ class AudioService {
     _wanted = null;
     final old = _music;
     if (old == null) return;
+    _ops++;
     try {
       await _ramp(0, fadeMs, gen);
       if (gen != _gen) return;
-      _music = null;
       await old.stop();
-      await old.dispose();
-    } catch (_) {}
+    } catch (_) {
+    } finally {
+      _ops--;
+    }
   }
 
   Future<void> _ramp(double to, int ms, int gen) async {

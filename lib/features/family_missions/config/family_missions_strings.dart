@@ -32,6 +32,14 @@ class M {
   ];
   static const accept = '🎄 ¡ACEPTO EL DESAFÍO!';
 
+  // ---------------- Aviso antes de empezar ----------------
+  static const briefing = [
+    'Antes de empezar, una regla importante: 📋',
+    'Cada misión solo termina cuando un familiar la confirma poniendo su dedo en la pantalla. 👆',
+    '¡Así que no valen las trampas! 😄',
+  ];
+  static const briefingButton = '👍 ¡ENTENDIDO!';
+
   // ---------------- Mapa ----------------
   static const mapTitle = '🎄 LAS MISIONES SECRETAS DE SANTA';
   static String progress(int n) => '$n de 6 misiones completadas';

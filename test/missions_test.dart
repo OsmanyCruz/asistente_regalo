@@ -135,6 +135,15 @@ void main() {
     addTearDown(t.view.reset);
     final c = AdventureController(start: AdventureStage.familyMissions);
     await t.pumpWidget(MaterialApp(home: FamilyMissionsScreen(controller: c)));
+    // Primero se avisa de que cada misión necesita confirmación familiar.
+    await _tapNarr(
+      t,
+      () => find.text(M.briefingButton).evaluate().isNotEmpty,
+      100,
+    );
+    await t.pump(const Duration(seconds: 1));
+    expect(find.textContaining('confirma'), findsNothing);
+    await t.tap(find.text(M.briefingButton));
     await t.pump(const Duration(seconds: 1));
     expect(find.text(M.mapTitle), findsOneWidget);
     expect(find.text(M.progress(0)), findsOneWidget);
