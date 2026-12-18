@@ -478,52 +478,52 @@ class _ChristmasEndingState extends State<ChristmasEnding> {
                       onDone: () => _after(300, _showQuestion),
                     ),
                   )
-                else ...[
+                else
+                  // Los tres textos juntos y en el centro, donde miran los ojos.
                   Expanded(
-                    flex: 3,
                     child: Center(
-                      child: _celebrate
-                          ? FittedBox(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AnimatedOpacity(
+                            duration: const Duration(milliseconds: 400),
+                            opacity: _celebrate ? 1 : 0,
+                            child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: BigPop(
                                 S.merryChristmas,
                                 key: const ValueKey('merry'),
-                                size: 60,
+                                size: 54,
                               ),
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: Center(
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: BigPop(
-                          S.endingQuestion,
-                          size: 96,
-                          color: AppColors.warmWhite,
-                        ),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 3,
-                    child: Center(
-                      child: _celebrate
-                          ? FittedBox(
+                            ),
+                          ),
+                          SizedBox(height: context.s(14)),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: BigPop(
+                              S.endingQuestion,
+                              size: 90,
+                              color: AppColors.warmWhite,
+                            ),
+                          ),
+                          SizedBox(height: context.s(14)),
+                          AnimatedOpacity(
+                            duration: const Duration(milliseconds: 400),
+                            opacity: _celebrate ? 1 : 0,
+                            child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: BigPop(
                                 S.endingGift,
                                 key: const ValueKey('gift'),
-                                size: 64,
+                                size: 60,
                                 color: AppColors.gold,
                               ),
-                            )
-                          : const SizedBox.shrink(),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ],
               ],
             ),
           ),
