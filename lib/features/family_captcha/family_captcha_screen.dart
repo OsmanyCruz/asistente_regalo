@@ -270,6 +270,9 @@ class _FamilyCaptchaScreenState extends State<FamilyCaptchaScreen> {
           .min(box.maxWidth, box.maxHeight - btnH - gap - toastH)
           .clamp(120.0, 900.0);
       final cell = context.s(8);
+      final rows = (_cap.photos.length / 3).ceil();
+      final tile = (side - 4 * cell) / 3;
+      final gridH = tile * rows + (rows - 1) * cell + 2 * cell;
       return DelayedReveal(
         delay: const Duration(milliseconds: 150),
         guard: const Duration(milliseconds: 400),
@@ -278,7 +281,7 @@ class _FamilyCaptchaScreenState extends State<FamilyCaptchaScreen> {
           children: [
             Container(
               width: side,
-              height: side,
+              height: gridH,
               padding: EdgeInsets.all(cell),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.12),

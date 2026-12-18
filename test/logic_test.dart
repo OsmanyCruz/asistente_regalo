@@ -57,28 +57,19 @@ void main() {
       return c;
     }
 
-    test('metadatos: Osmany aparece en las fotos 2, 5, 6, 7 y 8', () {
-      expect(CaptchaController().correctIds, {
-        'foto2',
-        'foto5',
-        'foto6',
-        'foto7',
-        'foto8',
-      });
+    test('metadatos: Osmany aparece en las fotos 2, 4 y 6', () {
+      expect(CaptchaController().correctIds, {'foto2', 'foto4', 'foto6'});
     });
 
     test('respuesta correcta', () {
-      expect(
-        sel(['foto8', 'foto2', 'foto7', 'foto6', 'foto5']).verify(),
-        CaptchaResult.correct,
-      );
+      expect(sel(['foto6', 'foto2', 'foto4']).verify(), CaptchaResult.correct);
     });
 
     test('solo Agustina, solo mamá, todas, incompleta y vacía', () {
-      expect(sel(['foto1', 'foto9']).verify(), CaptchaResult.wrong);
+      expect(sel(['foto1', 'foto5']).verify(), CaptchaResult.wrong);
       expect(sel(['foto3']).verify(), CaptchaResult.wrong);
       expect(sel(familyPhotoIds()).verify(), CaptchaResult.all);
-      expect(sel(['foto2', 'foto7']).verify(), CaptchaResult.incomplete);
+      expect(sel(['foto2', 'foto4']).verify(), CaptchaResult.incomplete);
       expect(sel(['foto2', 'foto1']).verify(), CaptchaResult.wrong);
       expect(sel([]).verify(), CaptchaResult.empty);
     });
