@@ -254,6 +254,7 @@ class _SantaCluesState extends State<_SantaClues> {
                     Expanded(
                       child: Narrator(
                         key: const ValueKey('clue-lines'),
+                        merge: false,
                         lines: lines,
                         size: 38,
                         extraHold: const {5: 1500, 6: 700},

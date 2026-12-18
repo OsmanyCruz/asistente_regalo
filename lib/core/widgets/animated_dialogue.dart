@@ -66,7 +66,11 @@ class Narrator extends StatefulWidget {
     this.autoAdvance = false,
     this.panel = true,
     this.bold = false,
+    this.merge = true,
   });
+
+  /// Une líneas cortas consecutivas en un solo cuadro (menos toques).
+  final bool merge;
 
   final List<String> lines;
   final VoidCallback? onDone;
@@ -95,7 +99,21 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
   bool _done = false;
   bool _inited = false;
 
-  List<String> get _lines => widget.lines;
+  late List<String> _lines = _build();
+
+  List<String> _build() {
+    if (!widget.merge) return widget.lines;
+    final out = <String>[];
+    for (final l in widget.lines) {
+      if (out.isNotEmpty &&
+          out.last.characters.length + l.characters.length < 80) {
+        out[out.length - 1] = '${out.last} $l';
+      } else {
+        out.add(l);
+      }
+    }
+    return out;
+  }
 
   @override
   void initState() {
@@ -108,6 +126,7 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
   void didUpdateWidget(Narrator old) {
     super.didUpdateWidget(old);
     if (!listEquals(old.lines, widget.lines)) {
+      _lines = _build();
       _done = false;
       _start(0);
     }
