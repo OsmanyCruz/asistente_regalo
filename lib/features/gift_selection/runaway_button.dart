@@ -43,7 +43,8 @@ Offset pickSafeSpot({
   final maxY = math.max(0.0, arena.height - button.height - margin);
   final minX = math.min(margin, maxX);
   final minY = math.min(margin, maxY);
-  final minDist = math.min(arena.width, arena.height) * 0.45;
+  final minDist =
+      math.sqrt(arena.width * arena.width + arena.height * arena.height) * 0.5;
   Offset? best;
   var bestDist = -1.0;
   for (var i = 0; i < tries; i++) {
@@ -109,7 +110,7 @@ class _RunawayArenaState extends State<RunawayArena> {
       final bh = context.s(76) * 1.12;
       final anchor = widget.anchor ?? (Offset.zero & box.biggest);
       final bw = context.isPortrait
-          ? anchor.width.clamp(0.0, context.s(520)).toDouble()
+          ? math.min(anchor.width * 0.6, context.s(300))
           : math.min(anchor.width * 0.42, context.s(440));
       final btn = Size(bw, bh);
       // Orden: mamá, Osmany y por último «A mí»; juntos, centrados en la zona.
@@ -117,9 +118,12 @@ class _RunawayArenaState extends State<RunawayArena> {
       final row = bh + gap;
       final blockH = bh * 3 + gap * 2;
       final top = anchor.top + math.max(0.0, (anchor.height - blockH) / 2);
-      final momRect = Offset(anchor.left, top) & btn;
-      final osmRect = Offset(anchor.left, top + row) & btn;
-      final home = Offset(anchor.left, top + row * 2);
+      final left = context.isPortrait
+          ? anchor.left + (anchor.width - bw) / 2
+          : anchor.left;
+      final momRect = Offset(left, top) & btn;
+      final osmRect = Offset(left, top + row) & btn;
+      final home = Offset(left, top + row * 2);
       // Zona por la que puede huir: toda la pantalla bajo el cuadro de texto.
       final roam = widget.anchor == null
           ? anchor

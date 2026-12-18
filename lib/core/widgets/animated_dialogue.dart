@@ -243,10 +243,21 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: _tap,
-      child: Center(
-        child: widget.panel
-            ? GlassPanel(child: content)
-            : Padding(padding: EdgeInsets.all(context.s(8)), child: content),
+      child: LayoutBuilder(
+        builder: (context, box) => Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth),
+              child: widget.panel
+                  ? GlassPanel(child: content)
+                  : Padding(
+                      padding: EdgeInsets.all(context.s(8)),
+                      child: content,
+                    ),
+            ),
+          ),
+        ),
       ),
     );
   }
