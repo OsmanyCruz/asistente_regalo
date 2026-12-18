@@ -291,44 +291,47 @@ class _TapHintState extends State<_TapHint>
       final t = Curves.easeInOut.transform(_c.value);
       return Transform.scale(
         scale: 1 + 0.07 * t,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: widget.size * 1.1,
-            vertical: widget.size * 0.28,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.gold,
-            borderRadius: BorderRadius.circular(40),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.gold.withValues(alpha: 0.35 + 0.4 * t),
-                blurRadius: 8 + 14 * t,
-                spreadRadius: 1 + 3 * t,
-              ),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'TOCA PARA SEGUIR',
-                maxLines: 1,
-                style: AppText.title(
-                  widget.size * 1.05,
-                  color: const Color(0xFF3A2500),
-                  weight: 700,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.size * 1.1,
+              vertical: widget.size * 0.28,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.gold,
+              borderRadius: BorderRadius.circular(40),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.gold.withValues(alpha: 0.35 + 0.4 * t),
+                  blurRadius: 8 + 14 * t,
+                  spreadRadius: 1 + 3 * t,
                 ),
-              ),
-              SizedBox(width: widget.size * 0.3),
-              Transform.translate(
-                offset: Offset(widget.size * 0.25 * t, 0),
-                child: Icon(
-                  Icons.arrow_forward_rounded,
-                  color: const Color(0xFF3A2500),
-                  size: widget.size * 1.5,
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'TOCA PARA SEGUIR',
+                  maxLines: 1,
+                  style: AppText.title(
+                    widget.size * 1.05,
+                    color: const Color(0xFF3A2500),
+                    weight: 700,
+                  ),
                 ),
-              ),
-            ],
+                SizedBox(width: widget.size * 0.3),
+                Transform.translate(
+                  offset: Offset(widget.size * 0.25 * t, 0),
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    color: const Color(0xFF3A2500),
+                    size: widget.size * 1.5,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );

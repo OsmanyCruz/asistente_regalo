@@ -120,6 +120,23 @@ class S {
     '🟢 ¡Detector de mentiras activado!',
   ];
   static const scanHold = 'Mira fijamente a la pantalla 👀';
+  // Versión móvil: mantener el dedo sobre el escáner.
+  static const fingerIntro = [
+    '¿Segura que sabes guardar secretos? 👀',
+    'Mmmmm… vamos a comprobarlo.',
+    '¡Tengo un detector de mentiras!',
+    'Coloca tu dedo sobre el escáner y no lo levantes.',
+  ];
+  static const fingerMessages = [
+    '🔍 Analizando huella digital…',
+    '🧠 Leyendo pensamientos…',
+    '🎵 Detectando niveles de K-pop…',
+    '🍫 Encontrando restos de Nutella…',
+    '⚠️ ¡Demasiados pensamientos sobre Roblox!',
+    '🟢 ¡Detector de mentiras activado!',
+  ];
+  static const fingerLifted = '¡No levantes el dedo todavía! 😂';
+  static const fingerHold = 'Mantén el dedo aquí';
   static const start = 'COMENZAR';
   static const next = 'CONTINUAR';
 

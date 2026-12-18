@@ -17,6 +17,7 @@ import '../finale/finale_screen.dart';
 import '../gift_selection/gift_selection_screen.dart';
 import '../lie_detector/detector_report.dart';
 import '../lie_detector/fingerprint_scanner.dart';
+import '../lie_detector/finger_hold_scanner.dart';
 import '../lie_detector/question_screens.dart';
 import '../nutella_game/nutella_game_screen.dart';
 import 'adventure_controller.dart';
@@ -121,9 +122,10 @@ class _AdventureScreenState extends State<AdventureScreen>
   Widget _scene(AdventureStage s) => switch (s) {
     AdventureStage.giftSelection => GiftSelectionScreen(controller: _c),
     AdventureStage.familyCaptcha => FamilyCaptchaScreen(controller: _c),
-    AdventureStage.fingerprintScanner => FingerprintScannerScreen(
-      controller: _c,
-    ),
+    AdventureStage.fingerprintScanner =>
+      MediaQuery.sizeOf(context).shortestSide < 600
+          ? FingerHoldScannerScreen(controller: _c)
+          : FingerprintScannerScreen(controller: _c),
     AdventureStage.momQuestion => MomQuestionScreen(controller: _c),
     AdventureStage.showerQuestion => ShowerQuestionScreen(controller: _c),
     AdventureStage.impossibleDecision => ImpossibleDecisionScreen(
