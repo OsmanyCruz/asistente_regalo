@@ -180,11 +180,11 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
     step();
   }
 
-  double? _target;
-
   void _follow(PointerEvent ev, NutellaEngine e) {
     if (_phase != _G.playing || _paused) return;
-    _target = ev.localPosition.dx;
+    // La cesta va exactamente donde está el dedo, sin retraso ni suavizado.
+    e.setBasketX(ev.localPosition.dx);
+    _frame.value++;
   }
 
   void _onTick(Duration elapsed) {
@@ -194,11 +194,6 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
     _last = elapsed;
     final e = _engine;
     if (e == null || _phase != _G.playing || _paused || AppPause.paused) return;
-    final t = _target;
-    if (t != null) {
-      final k = 1 - math.exp(-dt.clamp(0.0, 0.05) * 28);
-      e.setBasketX(e.basketX + (t - e.basketX) * k);
-    }
     e.update(dt);
     _frame.value++;
     if (_score.value != e.score) _score.value = e.score;
