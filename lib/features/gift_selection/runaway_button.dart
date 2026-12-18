@@ -37,14 +37,12 @@ Offset pickSafeSpot({
   required Offset current,
   required math.Random rnd,
   double margin = 10,
-  int tries = 80,
+  int tries = 160,
 }) {
   final maxX = math.max(0.0, arena.width - button.width - margin);
   final maxY = math.max(0.0, arena.height - button.height - margin);
   final minX = math.min(margin, maxX);
   final minY = math.min(margin, maxY);
-  final minDist =
-      math.sqrt(arena.width * arena.width + arena.height * arena.height) * 0.5;
   Offset? best;
   var bestDist = -1.0;
   for (var i = 0; i < tries; i++) {
@@ -55,7 +53,6 @@ Offset pickSafeSpot({
     final r = (o & button).inflate(8);
     if (avoid.any(r.overlaps)) continue;
     final d = (o - current).distance;
-    if (d >= minDist) return o;
     if (d > bestDist) {
       bestDist = d;
       best = o;
@@ -127,7 +124,12 @@ class _RunawayArenaState extends State<RunawayArena> {
       // Zona por la que puede huir: toda la pantalla bajo el cuadro de texto.
       final roam = widget.anchor == null
           ? anchor
-          : Rect.fromLTRB(8, anchor.top, box.maxWidth - 8, box.maxHeight - 8);
+          : Rect.fromLTRB(
+              8,
+              context.s(64),
+              box.maxWidth - 8,
+              box.maxHeight - 8,
+            );
       _pos ??= home;
       final pos = _pos!;
 
