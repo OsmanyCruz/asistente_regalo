@@ -128,8 +128,11 @@ class AudioService {
     }
   }
 
+  /// Silencia los efectos (p. ej. mientras el detector escucha el micrófono).
+  bool sfxBlocked = false;
+
   Future<void> sfx(Sfx s, {double volume = 1}) async {
-    if (_off || muted.value) return;
+    if (_off || muted.value || sfxBlocked) return;
     try {
       if (_pool.isEmpty) {
         for (var i = 0; i < 6; i++) {
@@ -148,7 +151,7 @@ class AudioService {
   }
 
   Future<void> startLoop(Sfx s, {double volume = 0.8}) async {
-    if (_off || muted.value) return;
+    if (_off || muted.value || sfxBlocked) return;
     try {
       await stopLoop();
       final p = AudioPlayer();

@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Solo para medir el volumen en el detector de mamá; no se guarda audio. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="Una sorpresa para Agustina"
         android:name="${applicationName}"

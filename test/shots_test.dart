@@ -9,6 +9,8 @@ import 'package:asistente_regalo/core/widgets/animated_button.dart';
 import 'package:asistente_regalo/core/widgets/animated_dialogue.dart';
 import 'package:asistente_regalo/features/adventure/adventure_controller.dart';
 import 'package:asistente_regalo/features/adventure/adventure_screen.dart';
+import 'package:asistente_regalo/core/services/mic_service.dart';
+import 'package:asistente_regalo/features/debug/dev_hooks.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -54,6 +56,9 @@ void main() {
       final sz = Platform.environment['SHOTS_SIZES'];
       if (sz != null && !sz.split(',').contains(e.key)) continue;
       testWidgets('shot ${st.name} ${e.key}', skip: !enabled, (tester) async {
+        MicService.create = () => FakeMicService('voice');
+        DevHooks.momPhase = Platform.environment['SHOTS_MOM'];
+        DevHooks.identityPhase = Platform.environment['SHOTS_ID'];
         tester.view.physicalSize = e.value;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);

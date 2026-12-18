@@ -28,7 +28,7 @@ class AppConfig {
   static const int captchaHintAfter = 3;
   static const int captchaAssistAfter = 5;
 
-  static const int scannerSeconds = 5;
+  static const int scannerSeconds = 6;
   static const int showerLieSkipAfter = 2;
 }
 

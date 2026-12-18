@@ -104,139 +104,106 @@ class S {
   ];
   static const keepSecret = '🤐 GUARDARÉ EL SECRETO';
 
-  // ---------------- Dinámica 3 ----------------
-  static const scannerIntro = [
-    '¿Segura que sabes guardar secretos? 👀',
-    'Mmmmm… vamos a comprobarlo.',
-    '¡Tengo un detector de mentiras!',
-    'Mira fijamente a la pantalla y escanearé tu rostro.',
+  // ---------------- Dinámica 3: verificación de identidad ----------------
+  static const identityIntro = [
+    '¡Espera un momento! 🤔',
+    'Acabo de darme cuenta de algo…',
+    'Tu mamá también habría elegido todas las fotos de Osmany.',
+    '¡Si es que es demasiado guapo! 😂',
+    'Así que todavía no estoy seguro de que seas Agustina.',
+    'Tendremos que comprobarlo de otra manera…',
   ];
-  static const scanMessages = [
-    '🔍 Escaneando tu rostro…',
-    '🧠 Leyendo pensamientos…',
-    '🎵 Detectando niveles de K-pop…',
-    '🍫 Encontrando restos de Nutella…',
-    '⚠️ ¡Demasiados pensamientos sobre Roblox!',
-    '🟢 ¡Detector de mentiras activado!',
-  ];
-  static const scanHold = 'Mira fijamente a la pantalla 👀';
-  // Versión móvil: mantener el dedo sobre el escáner.
-  static const fingerIntro = [
-    '¿Segura que sabes guardar secretos? 👀',
-    'Mmmmm… vamos a comprobarlo.',
-    '¡Tengo un detector de mentiras!',
-    'Coloca tu dedo sobre el escáner y no lo levantes.',
-  ];
-  static const fingerMessages = [
-    '🔍 Analizando huella digital…',
-    '🧠 Leyendo pensamientos…',
-    '🎵 Detectando niveles de K-pop…',
-    '🍫 Encontrando restos de Nutella…',
-    '⚠️ ¡Demasiados pensamientos sobre Roblox!',
-    '🟢 ¡Detector de mentiras activado!',
-  ];
-  static const fingerLifted = '¡No levantes el dedo todavía! 😂';
-  static const fingerHold = 'Mantén el dedo aquí';
-  static const start = 'COMENZAR';
-  static const next = 'CONTINUAR';
 
-  static const q1 = '¿Cuántas veces al día dices «MAMÁÁÁÁ»?';
-  static const q1Options = [
-    'Solo una vez. 😇',
-    'Unas 10 veces.',
-    'Unas 100 veces.',
-    'Ya perdí la cuenta. 😂',
+  /// Índice (en [identityIntro]) de la frase que lleva animación divertida.
+  static const identityFunnyLine = 3;
+  static const identityTitle = 'VERIFICACIÓN DE IDENTIDAD';
+  static const identityInstruction =
+      'Coloca tu dedo sobre el escáner y no lo levantes.';
+  static const identityMessages = [
+    (0.2, '🔍 Analizando huella digital…'),
+    (0.4, '🧬 Comprobando identidad…'),
+    (0.6, '🍫 Detectando restos de Nutella…'),
+    (0.8, '🎮 Detectando exceso de Roblox…'),
+    (1.0, '🎵 Niveles de K-pop extremadamente altos…'),
   ];
-  static const q1Still = '¡Todavía seguimos contando! 😳';
+  static const identityDone = '✅ ¡IDENTIDAD CONFIRMADA!';
+  static const identityLifted = [
+    '¡Eyyyy! ¿A dónde va ese dedito? 😂',
+    '¡Todavía no termino!',
+  ];
+  static const identityResult = ['¡Ahora sí!', 'No tengo ninguna duda.'];
+  static const identityBig = '¡ERES AGUSTINA! 🥳';
+  static const toldYou = '¡TE LO DIJE! 🙄';
+
+  // ---------------- Dinámica 4: detector de mamá ----------------
+  static const momIntro = [
+    'Bueno, Agustina…',
+    'Ya sabemos que eres tú.',
+    'Pero para poder entregarte tu regalo necesitamos asegurarnos de que otra persona muy importante esté cerca.',
+  ];
+  static const momBig = '¡TU MAMÁ! ❤️';
+  static const momExpert =
+      'Por suerte, sabemos que eres toda una experta en llamarla. 😂';
+  static const me = '¿YO? 👀';
+  static const momCount = [
+    '¡Sí, tú!',
+    'Según nuestros registros, has dicho la palabra mamá exactamente…',
+  ];
+  static const momStillCounting = '¡Y todavía seguimos contando! 😂';
   static const momWords = [
     '¡Mamá!',
     '¡Mamááá!',
     '¡MAMÁÁÁÁÁ!',
     '¡¡¡MAMÁÁÁÁÁÁÁÁÁ!!!',
   ];
-  static const q1End = [
-    '¡SOCORRO! ¡Se me está acabando el espacio! 😂',
-    'Mejor pasemos a la siguiente pregunta.',
+  static const momPrepare = [
+    'Vamos a poner a prueba ese talento.',
+    'Cuando estés lista, llama a tu mamá como lo haces siempre.',
   ];
+  static const activate = '🎙️ ACTIVAR DETECTOR';
+  static const micCalibrating = 'Preparando el detector…';
+  static const micListening = '👂 Escuchando… ¡llama a mamá!';
+  static const micNoSound = ['¿Hola? 👀', '¿Sigues ahí?'];
+  static const micLow = [
+    'Mmmmm…',
+    'Creo que mamá todavía no te ha escuchado. 🤭',
+  ];
+  static const micFound = [
+    '📡 Buscando a mamá…',
+    '🔎 Analizando respuesta…',
+    '¡Un momento!',
+  ];
+  static const momCallBig = '¡MAMÁ! ¡SI ESTÁS LEYENDO ESTO, TE NECESITAMOS! 😂';
+  static const momScanAsk =
+      'Por favor, coloca tu dedo sobre el escáner para confirmar que estás aquí.';
+  static const momScanTitle = 'VERIFICACIÓN DE MAMÁ';
+  static const momScanInstruction = 'Mamá, coloca tu dedo aquí. 👇';
+  static const momScanMessages = [
+    (0.2, '🔍 Analizando huella de mamá…'),
+    (0.4, '❤️ Detectando amor infinito…'),
+    (0.6, '⏳ Calculando nivel de paciencia…'),
+    (1.0, '⚠️ ¡El nivel de paciencia supera nuestros límites!'),
+  ];
+  static const momScanDone = '✅ ¡MAMÁ CONFIRMADA!';
+  static const momScanLifted = [
+    '¡Un poquito más, mamá! 😂',
+    '¡Ya casi terminamos!',
+  ];
+  static const patience = 'Nivel de paciencia';
+  static const momDone = [
+    '¡Perfecto!',
+    'Ya tenemos a Agustina y a mamá.',
+    'Ahora sí podemos continuar con nuestra misión. 🎄',
+  ];
+  static const letsGo = '¡CONTINUEMOS!';
+  static const micFallback = [
+    '¡Ups! Creo que mi detector se ha quedado dormido. 😴',
+    'Vamos a hacerlo de otra manera.',
+    'Llama a tu mamá y cuando esté contigo pulsa este botón.',
+  ];
+  static const momHere = '❤️ ¡MAMÁ YA ESTÁ AQUÍ!';
 
-  static const q2 =
-      'Si estás jugando a Roblox y mamá te dice que tienes que ducharte, ¿qué haces?';
-  static const q2Options = [
-    'Voy inmediatamente. 😇',
-    'Le digo «ya voy».',
-    'Termino la partida.',
-    'De repente no escucho nada. 🙉',
-  ];
-  static const q2Lie = [
-    '🚨 ¡MENTIRA DETECTADA!',
-    'Espera… voy a preguntarle a tu mamá.',
-  ];
-  static const callingMom = '📞 Llamando a mamá…';
-  static const q2LieEnd = 'Mamá dice que lo intentes de nuevo. 😂';
-  static const truth = '✅ ¡VERDAD DETECTADA!';
-  static const q2Soon = [
-    '✅ ¡VERDAD DETECTADA!',
-    'Calculando cuánto dura un «ya voy»…',
-  ];
-  static const q2SoonTimes = ['⏳ 5 minutos…', '⏳ 15 minutos…', '⏳ 30 minutos…'];
-  static const q2SoonEnd = 'Bueno, tampoco tenemos todo el día. 😂';
-  static const q2Game = [
-    '✅ ¡VERDAD DETECTADA!',
-    'Una partida más nunca le ha hecho daño a nadie…',
-    'Aunque creo que tu mamá piensa diferente. 😂',
-  ];
-  static const q2Deaf = [
-    '✅ ¡VERDAD DETECTADA!',
-    'Vamos a comprobar si funcionan tus oídos…',
-  ];
-  static const nutellaKitchen = '¡HAY NUTELLA EN LA COCINA!';
-  static const q2DeafEnd = '¿Eso sí lo escuchaste, verdad? 😂';
-
-  static const q3Intro = [
-    'Esta es la pregunta más difícil de todas…',
-    'Piénsalo muy bien.',
-    'Solo puedes elegir UNA cosa para pasar toda la tarde.',
-  ];
-  static const q3Options = ['Roblox', 'K-pop', 'Robleis', 'Nutella'];
-  static const q3Sure = '¿Estás completamente segura? 👀';
-  static const q3Yes = 'SÍ, SEGURÍSIMA';
-  static const q3Change = 'ESPERA, QUIERO CAMBIAR';
-  static const q3Thinking = [
-    'Analizando respuesta…',
-    '🤔 Pensando…',
-    '💡 ¡Tengo una idea!',
-  ];
-  static const q3Idea =
-      '¿Y si mejor juegas Roblox, escuchas K-pop, ves a Robleis y comes Nutella?';
-  static const q3All = '¡TODO AL MISMO TIEMPO!';
-  static const q3End = 'No podía hacerte elegir entre esas cuatro cosas. 😂';
-  static const q3Button = '¡ME GUSTA ESE PLAN!';
-
-  static const reportProcessing = [
-    'Analizando todas tus respuestas…',
-    'Preparando informe ultrasecreto…',
-    '¡Resultados disponibles!',
-  ];
-  static const reportTitle = '📋 INFORME ULTRASECRETO';
-  static const reportRows = [
-    ('🎤', 'Amor por el K-pop'),
-    ('🎮', 'Amor por Roblox'),
-    ('📺', 'Amor por Robleis'),
-    ('🍫', 'Amor por la Nutella'),
-    ('🚿', 'Ganas de ducharse'),
-    ('📢', 'Veces que dices mamá'),
-    ('❤️', 'Lo especial que eres para Osmany'),
-  ];
-  static const infinite = 'INFINITO ❤️';
-  static const reportEnd = [
-    '✅ ¡PRUEBA SUPERADA!',
-    'Bueno, ya sabemos un poquito más de ti…',
-    'Pero todavía no sé si eres tan buena jugando como dicen. 😏',
-    '¿Te atreves a demostrarlo?',
-  ];
-  static const toPlay = '🎮 ¡A JUGAR!';
-
-  // ---------------- Dinámica 4 ----------------
+  // ---------------- Dinámica 5: minijuego ----------------
   static const gameIntro = [
     'Me han contado que eres muy buena jugando…',
     'Pero eso tendremos que comprobarlo. 😏',

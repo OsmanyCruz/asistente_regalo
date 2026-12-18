@@ -15,10 +15,8 @@ import '../debug/debug_panel.dart';
 import '../family_captcha/family_captcha_screen.dart';
 import '../finale/finale_screen.dart';
 import '../gift_selection/gift_selection_screen.dart';
-import '../lie_detector/detector_report.dart';
-import '../lie_detector/fingerprint_scanner.dart';
-import '../lie_detector/finger_hold_scanner.dart';
-import '../lie_detector/question_screens.dart';
+import '../lie_detector/identity_screen.dart';
+import '../lie_detector/mom_detector_screen.dart';
 import '../nutella_game/nutella_game_screen.dart';
 import 'adventure_controller.dart';
 
@@ -81,10 +79,7 @@ class _AdventureScreenState extends State<AdventureScreen>
       case AdventureStage.familyCaptcha:
         a.playMusic(Music.investigation);
       case AdventureStage.fingerprintScanner:
-      case AdventureStage.momQuestion:
-      case AdventureStage.showerQuestion:
-      case AdventureStage.impossibleDecision:
-      case AdventureStage.detectorReport:
+      case AdventureStage.momDetector:
       case AdventureStage.giftLocation:
       case AdventureStage.santaClues:
         a.playMusic(Music.scanner);
@@ -97,8 +92,7 @@ class _AdventureScreenState extends State<AdventureScreen>
       case AdventureStage.christmasEnding:
         a.playMusic(Music.finale);
     }
-    if (_c.stage != AdventureStage.familyCaptcha &&
-        _c.stage != AdventureStage.impossibleDecision) {
+    if (_c.stage != AdventureStage.familyCaptcha) {
       a.duck(1);
     }
   }
@@ -122,16 +116,8 @@ class _AdventureScreenState extends State<AdventureScreen>
   Widget _scene(AdventureStage s) => switch (s) {
     AdventureStage.giftSelection => GiftSelectionScreen(controller: _c),
     AdventureStage.familyCaptcha => FamilyCaptchaScreen(controller: _c),
-    AdventureStage.fingerprintScanner =>
-      MediaQuery.sizeOf(context).shortestSide < 600
-          ? FingerHoldScannerScreen(controller: _c)
-          : FingerprintScannerScreen(controller: _c),
-    AdventureStage.momQuestion => MomQuestionScreen(controller: _c),
-    AdventureStage.showerQuestion => ShowerQuestionScreen(controller: _c),
-    AdventureStage.impossibleDecision => ImpossibleDecisionScreen(
-      controller: _c,
-    ),
-    AdventureStage.detectorReport => DetectorReportScreen(controller: _c),
+    AdventureStage.fingerprintScanner => IdentityScreen(controller: _c),
+    AdventureStage.momDetector => MomDetectorScreen(controller: _c),
     AdventureStage.gameIntroduction ||
     AdventureStage.gamePlaying ||
     AdventureStage.gameResult => NutellaGameScreen(controller: _c),

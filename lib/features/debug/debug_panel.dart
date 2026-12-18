@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_config.dart';
 import '../adventure/adventure_controller.dart';
+import '../../core/services/voice_detector.dart';
 import 'dev_hooks.dart';
 
 /// Botón (solo debug) que abre el panel de pruebas.
@@ -65,6 +66,96 @@ class _DebugPanelState extends State<DebugPanel> {
     ],
   );
 
+  void _jump(AdventureStage st, {String? mom, String? identity}) {
+    Navigator.pop(context);
+    DevHooks.momPhase = mom;
+    DevHooks.identityPhase = identity;
+    c.goTo(st);
+    c.reloadScene();
+  }
+
+  Widget _shortcuts() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Text('Accesos directos (identidad y detector de mamá):'),
+      Wrap(
+        spacing: 6,
+        children: [
+          ActionChip(
+            label: const Text('Intro identidad'),
+            onPressed: () => _jump(AdventureStage.fingerprintScanner),
+          ),
+          ActionChip(
+            label: const Text('Escáner Agustina'),
+            onPressed: () =>
+                _jump(AdventureStage.fingerprintScanner, identity: 'scan'),
+          ),
+          for (final e in const {
+            'Intro mamá': 'intro',
+            'Contador mamá': 'counting',
+            'Invasión MAMÁ': 'flood',
+            'Detector sonido': 'prepare',
+            'Confirmación mamá': 'callMom',
+            'Escáner mamá': 'momScan',
+          }.entries)
+            ActionChip(
+              label: Text(e.key),
+              onPressed: () => _jump(AdventureStage.momDetector, mom: e.value),
+            ),
+          ActionChip(
+            label: const Text('Intro Nutella'),
+            onPressed: () => _jump(AdventureStage.gameIntroduction),
+          ),
+          ActionChip(
+            label: const Text('Completar escáner'),
+            onPressed: () => DevHooks.completeScan.value++,
+          ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      const Text('Micrófono simulado:'),
+      Wrap(
+        spacing: 6,
+        children: [
+          for (final m in const [
+            null,
+            'voice',
+            'silence',
+            'low',
+            'denied',
+            'unavailable',
+          ])
+            ChoiceChip(
+              label: Text(m ?? 'real'),
+              selected: DevHooks.micMode.value == m,
+              onSelected: (_) => setState(() => DevHooks.micMode.value = m),
+            ),
+        ],
+      ),
+      _slider(
+        'Sensibilidad voz (dB)',
+        MicConfig.voiceAboveNoiseDb,
+        4,
+        25,
+        (v) => MicConfig.voiceAboveNoiseDb = v,
+      ),
+      _slider(
+        'Voz baja (dB)',
+        MicConfig.lowAboveNoiseDb,
+        2,
+        12,
+        (v) => MicConfig.lowAboveNoiseDb = v,
+      ),
+      _slider(
+        'Voz sostenida (ms)',
+        MicConfig.sustainMs.toDouble(),
+        200,
+        1500,
+        (v) => MicConfig.sustainMs = v.round(),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) => AlertDialog(
     title: const Text('Panel de pruebas (solo debug)'),
@@ -89,6 +180,8 @@ class _DebugPanelState extends State<DebugPanel> {
                   ),
               ],
             ),
+            const Divider(),
+            _shortcuts(),
             const Divider(),
             Wrap(
               spacing: 8,

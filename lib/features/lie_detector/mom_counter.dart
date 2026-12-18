@@ -23,8 +23,14 @@ String formatCount(int n) {
 
 /// Contador digital que acelera hasta [target].
 class MomCounter extends StatefulWidget {
-  const MomCounter({super.key, this.target = 9847, required this.onDone});
+  const MomCounter({
+    super.key,
+    this.target = 9847,
+    this.durationMs = 3600,
+    required this.onDone,
+  });
   final int target;
+  final int durationMs;
   final VoidCallback onDone;
 
   @override
@@ -35,7 +41,7 @@ class _MomCounterState extends State<MomCounter>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: DevConfig.dur(6500),
+    duration: DevConfig.dur(widget.durationMs),
   );
   Timer? _tick;
   int _lastTickMs = 0;

@@ -68,14 +68,17 @@ class Mix {
 
 // ---------------------------------------------------------------- instruments
 
-Float64List tone(double f, double dur,
-    {int wave = 0,
-    double duty = 0.5,
-    double a = 0.005,
-    double r = 0.03,
-    double decay = 0.0,
-    double lpHz = 0.0,
-    double vib = 0.0}) {
+Float64List tone(
+  double f,
+  double dur, {
+  int wave = 0,
+  double duty = 0.5,
+  double a = 0.005,
+  double r = 0.03,
+  double decay = 0.0,
+  double lpHz = 0.0,
+  double vib = 0.0,
+}) {
   final n = ((dur + r) * sr).round();
   final o = Float64List(n);
   var ph = 0.0;
@@ -106,8 +109,13 @@ Float64List tone(double f, double dur,
   return lpHz > 0 ? lp(o, lpHz) : o;
 }
 
-Float64List pluck(double f, double dur,
-    {double bright = 3000, double decay = 6, double cutDecay = 10}) {
+Float64List pluck(
+  double f,
+  double dur, {
+  double bright = 3000,
+  double decay = 6,
+  double cutDecay = 10,
+}) {
   final n = ((dur + 0.04) * sr).round();
   final o = Float64List(n);
   var ph = 0.0, y = 0.0;
@@ -149,7 +157,12 @@ Float64List bell(double f, {double ring = 0.8, double bright = 1.0}) {
   return o;
 }
 
-Float64List padNote(double f, double dur, {double att = 0.35, double rel = 0.6}) {
+Float64List padNote(
+  double f,
+  double dur, {
+  double att = 0.35,
+  double rel = 0.6,
+}) {
   final n = ((dur + rel) * sr).round();
   final o = Float64List(n);
   const det = [1.0, 1.007, 0.993];
@@ -191,7 +204,8 @@ Float64List snare() {
   final o = Float64List(n);
   for (var i = 0; i < n; i++) {
     final t = i / sr;
-    o[i] = (nz() * exp(-t * 22) * 0.7 + sin(tau * 190 * t) * exp(-t * 30) * 0.5) *
+    o[i] =
+        (nz() * exp(-t * 22) * 0.7 + sin(tau * 190 * t) * exp(-t * 30) * 0.5) *
         min(1.0, t / 0.001);
   }
   final fo = (0.02 * sr).round();
@@ -221,7 +235,10 @@ Float64List rim() {
   final o = Float64List(n);
   for (var i = 0; i < n; i++) {
     final t = i / sr;
-    o[i] = (sin(tau * 1250 * t) * 0.7 + nz() * 0.4) * exp(-t * 110) * min(1.0, t / 0.0005);
+    o[i] =
+        (sin(tau * 1250 * t) * 0.7 + nz() * 0.4) *
+        exp(-t * 110) *
+        min(1.0, t / 0.0005);
   }
   final fo = (0.006 * sr).round();
   for (var i = n - fo; i < n; i++) {
@@ -249,8 +266,14 @@ Float64List sleigh({double dur = 0.25}) {
   return hp(o, 2500);
 }
 
-Float64List brass(double f, double dur,
-    {double bright = 3000, double vib = 0, double a = 0.02, double r = 0.06}) {
+Float64List brass(
+  double f,
+  double dur, {
+  double bright = 3000,
+  double vib = 0,
+  double a = 0.02,
+  double r = 0.06,
+}) {
   final n = ((dur + r) * sr).round();
   final o = Float64List(n);
   var p1 = 0.0, p2 = 0.0, y = 0.0;
@@ -285,8 +308,16 @@ Float64List slide(double f0, double f1, double dur) {
 
 typedef Inst = Float64List Function(double f, double dur);
 
-void seq(Mix m, double spb, double beat0, List<List<num>> notes, Inst inst, double g,
-    {double legato = 0.92, int tr = 0}) {
+void seq(
+  Mix m,
+  double spb,
+  double beat0,
+  List<List<num>> notes,
+  Inst inst,
+  double g, {
+  double legato = 0.92,
+  int tr = 0,
+}) {
   var b = beat0;
   for (final n in notes) {
     final midi = n[0];
@@ -296,8 +327,17 @@ void seq(Mix m, double spb, double beat0, List<List<num>> notes, Inst inst, doub
   }
 }
 
-void drums(Mix m, double spb, int bar0, int bars, int steps, double stepBeats, String pat,
-    Float64List hit, double g) {
+void drums(
+  Mix m,
+  double spb,
+  int bar0,
+  int bars,
+  int steps,
+  double stepBeats,
+  String pat,
+  Float64List hit,
+  double g,
+) {
   for (var b = bar0; b < bar0 + bars; b++) {
     for (var s = 0; s < steps; s++) {
       final c = pat[s];
@@ -345,37 +385,92 @@ Float64List songIntro() {
   const loop = 48 * spb;
   final main = newMix(loop), bells = newMix(loop);
   const ph = <List<num>>[
-    [67, 1], [67, .5], [69, .5], [67, .5], [66, .5],
-    [64, 1], [64, 1], [64, 1],
-    [69, 1], [69, .5], [71, .5], [69, .5], [67, .5],
-    [66, 1], [62, 1], [62, 1],
-    [71, 1], [71, .5], [72, .5], [71, .5], [69, .5],
-    [67, 1], [64, 1], [62, .5], [62, .5],
-    [64, 1], [69, 1], [66, 1],
-    [67, 2], [-1, 1],
+    [67, 1],
+    [67, .5],
+    [69, .5],
+    [67, .5],
+    [66, .5],
+    [64, 1],
+    [64, 1],
+    [64, 1],
+    [69, 1],
+    [69, .5],
+    [71, .5],
+    [69, .5],
+    [67, .5],
+    [66, 1],
+    [62, 1],
+    [62, 1],
+    [71, 1],
+    [71, .5],
+    [72, .5],
+    [71, .5],
+    [69, .5],
+    [67, 1],
+    [64, 1],
+    [62, .5],
+    [62, .5],
+    [64, 1],
+    [69, 1],
+    [66, 1],
+    [67, 2],
+    [-1, 1],
   ];
   Float64List glock(double f, double d) => bell(f, ring: 0.9, bright: 1.2);
   Float64List sq(double f, double d) =>
       tone(f, d, wave: 1, duty: 0.3, lpHz: 1600, a: 0.01, r: 0.08, decay: 1.5);
   for (final st in [0.0, 24.0]) {
-    seq(bells, spb, st, [[62, 1]], glock, 0.6, tr: 12);
+    seq(
+      bells,
+      spb,
+      st,
+      [
+        [62, 1],
+      ],
+      glock,
+      0.6,
+      tr: 12,
+    );
     seq(bells, spb, st + 1, ph, glock, 0.6, tr: 12);
   }
   seq(main, spb, 25, ph, sq, 0.22);
-  seq(main, spb, 24, [[62, 1]], sq, 0.22);
+  seq(
+    main,
+    spb,
+    24,
+    [
+      [62, 1],
+    ],
+    sq,
+    0.22,
+  );
   bells.echo(0.375, 0.3);
   main.mixIn(bells, 1.0);
   const roots = [43, 48, 50, 50, 40, 48, 50, 43];
   const chords = [
-    [55, 59, 62], [55, 60, 64], [57, 62, 66], [57, 62, 66],
-    [55, 59, 64], [55, 60, 64], [57, 62, 66], [55, 59, 62],
+    [55, 59, 62],
+    [55, 60, 64],
+    [57, 62, 66],
+    [57, 62, 66],
+    [55, 59, 64],
+    [55, 60, 64],
+    [57, 62, 66],
+    [55, 59, 62],
   ];
   for (var b = 0; b < 16; b++) {
     final r = roots[b % 8];
     final bt = b * 3.0;
     main.add(pluck(mtof(r), 0.4, bright: 1400, decay: 5), bt * spb, 0.55);
-    main.add(pluck(mtof(r + 7), 0.4, bright: 1400, decay: 5), (bt + 1) * spb, 0.4);
-    main.add(pluck(mtof(r + 12), 0.4, bright: 1400, decay: 5), (bt + 2) * spb, 0.4);
+    main.add(
+      pluck(mtof(r + 7), 0.4, bright: 1400, decay: 5),
+      (bt + 1) * spb,
+      0.4,
+    );
+    main.add(
+      pluck(mtof(r + 12), 0.4, bright: 1400, decay: 5),
+      (bt + 2) * spb,
+      0.4,
+    );
     for (final nn in chords[b % 8]) {
       main.add(padNote(mtof(nn), 1.4, att: 0.3, rel: 0.5), bt * spb, 0.08);
     }
@@ -391,25 +486,56 @@ Float64List songInvestigation() {
   const loop = 48 * spb;
   final main = newMix(loop), lead = newMix(loop);
   const walk = [
-    [45, 48, 52, 48], [50, 53, 57, 53], [41, 45, 48, 45], [52, 56, 59, 56],
+    [45, 48, 52, 48],
+    [50, 53, 57, 53],
+    [41, 45, 48, 45],
+    [52, 56, 59, 56],
   ];
   for (var b = 0; b < 12; b++) {
     for (var k = 0; k < 4; k++) {
-      main.add(pluck(mtof(walk[b % 4][k]), 0.2, bright: 1500, decay: 10),
-          (b * 4 + k) * spb, 0.7);
+      main.add(
+        pluck(mtof(walk[b % 4][k]), 0.2, bright: 1500, decay: 10),
+        (b * 4 + k) * spb,
+        0.7,
+      );
     }
   }
   const motif = <List<num>>[
-    [76, .5], [-1, .5], [72, .5], [-1, .5], [69, .5], [72, .5], [-1, 1],
-    [74, .5], [-1, .5], [69, .5], [-1, .5], [65, .5], [69, .5], [-1, 1],
-    [72, .5], [-1, .5], [69, .5], [-1, .5], [65, .5], [69, .5], [-1, 1],
-    [68, .5], [71, .5], [74, .5], [71, .5], [68, .5], [71, .5], [68, 1],
+    [76, .5],
+    [-1, .5],
+    [72, .5],
+    [-1, .5],
+    [69, .5],
+    [72, .5],
+    [-1, 1],
+    [74, .5],
+    [-1, .5],
+    [69, .5],
+    [-1, .5],
+    [65, .5],
+    [69, .5],
+    [-1, 1],
+    [72, .5],
+    [-1, .5],
+    [69, .5],
+    [-1, .5],
+    [65, .5],
+    [69, .5],
+    [-1, 1],
+    [68, .5],
+    [71, .5],
+    [74, .5],
+    [71, .5],
+    [68, .5],
+    [71, .5],
+    [68, 1],
   ];
   Float64List pl(double f, double d) => pluck(f, d, bright: 3500, decay: 14);
   Float64List bl(double f, double d) => bell(f, ring: 0.5);
   for (var rep = 0; rep < 3; rep++) {
     seq(lead, spb, rep * 16.0, motif, pl, 0.4, legato: 0.5);
-    if (rep > 0) seq(lead, spb, rep * 16.0, motif, bl, 0.25, legato: 0.5, tr: 12);
+    if (rep > 0)
+      seq(lead, spb, rep * 16.0, motif, bl, 0.25, legato: 0.5, tr: 12);
   }
   lead.echo(0.45, 0.25);
   main.mixIn(lead, 1.0);
@@ -424,7 +550,10 @@ Float64List songScanner() {
   final loop = 48 * spb;
   final main = newMix(loop), arp = newMix(loop), lead = newMix(loop);
   const chords = [
-    [57, 60, 64, 69], [53, 57, 60, 65], [55, 60, 64, 67], [55, 59, 62, 67],
+    [57, 60, 64, 69],
+    [53, 57, 60, 65],
+    [55, 60, 64, 67],
+    [55, 59, 62, 67],
   ];
   const roots = [45, 41, 48, 43];
   const pat = [0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 1, 3, 2];
@@ -432,28 +561,57 @@ Float64List songScanner() {
     final ch = chords[b % 4];
     for (var s = 0; s < 16; s++) {
       final note = ch[pat[s]] + ((b % 2 == 1 && s >= 12) ? 12 : 0);
-      arp.add(pluck(mtof(note), 0.16, bright: 2800, decay: 14),
-          (b * 4 + s * 0.25) * spb, 0.4);
+      arp.add(
+        pluck(mtof(note), 0.16, bright: 2800, decay: 14),
+        (b * 4 + s * 0.25) * spb,
+        0.4,
+      );
     }
     for (var e = 0; e < 8; e++) {
-      main.add(tone(mtof(roots[b % 4] + (e % 4 == 2 ? 12 : 0)), spb * 0.4,
-              wave: 2, lpHz: 420, a: 0.004, r: 0.03),
-          (b * 4 + e * 0.5) * spb, 0.5);
+      main.add(
+        tone(
+          mtof(roots[b % 4] + (e % 4 == 2 ? 12 : 0)),
+          spb * 0.4,
+          wave: 2,
+          lpHz: 420,
+          a: 0.004,
+          r: 0.03,
+        ),
+        (b * 4 + e * 0.5) * spb,
+        0.5,
+      );
     }
     if (b >= 4) {
       for (final nn in ch.take(3)) {
-        main.add(padNote(mtof(nn - 12), 4 * spb - 0.2, att: 0.5, rel: 0.5), b * 4 * spb, 0.07);
+        main.add(
+          padNote(mtof(nn - 12), 4 * spb - 0.2, att: 0.5, rel: 0.5),
+          b * 4 * spb,
+          0.07,
+        );
       }
     }
   }
   arp.echo(0.75 * spb, 0.4);
   main.mixIn(arp, 1.0);
   const lm = <List<num>>[
-    [-1, 8], [76, 1], [-1, .5], [76, .5], [72, 1], [74, 1], [71, 2], [-1, 2],
+    [-1, 8],
+    [76, 1],
+    [-1, .5],
+    [76, .5],
+    [72, 1],
+    [74, 1],
+    [71, 2],
+    [-1, 2],
   ];
   for (var rep = 1; rep < 3; rep++) {
-    seq(lead, spb, rep * 16.0, lm,
-        (f, d) => tone(f, d, wave: 1, lpHz: 1500, a: 0.01, r: 0.15, vib: 0.01), 0.22);
+    seq(
+      lead,
+      spb,
+      rep * 16.0,
+      lm,
+      (f, d) => tone(f, d, wave: 1, lpHz: 1500, a: 0.01, r: 0.15, vib: 0.01),
+      0.22,
+    );
   }
   lead.echo(0.75 * spb, 0.45);
   main.mixIn(lead, 1.0);
@@ -468,16 +626,55 @@ Float64List songArcade() {
   final loop = 64 * spb;
   final main = newMix(loop);
   const a = <List<num>>[
-    [72, .5], [76, .5], [79, .5], [76, .5], [72, .5], [76, .5], [79, 1],
-    [79, .5], [77, .5], [74, .5], [77, .5], [71, .5], [74, .5], [79, 1],
-    [76, .5], [72, .5], [69, .5], [72, .5], [76, .5], [79, .5], [81, 1],
-    [77, .5], [76, .5], [74, .5], [72, .5], [69, 1], [72, 1],
+    [72, .5],
+    [76, .5],
+    [79, .5],
+    [76, .5],
+    [72, .5],
+    [76, .5],
+    [79, 1],
+    [79, .5],
+    [77, .5],
+    [74, .5],
+    [77, .5],
+    [71, .5],
+    [74, .5],
+    [79, 1],
+    [76, .5],
+    [72, .5],
+    [69, .5],
+    [72, .5],
+    [76, .5],
+    [79, .5],
+    [81, 1],
+    [77, .5],
+    [76, .5],
+    [74, .5],
+    [72, .5],
+    [69, 1],
+    [72, 1],
   ];
   const b = <List<num>>[
-    [76, 1], [76, .5], [79, .5], [84, 1], [79, 1],
-    [83, 1], [79, .5], [74, .5], [79, 2],
-    [81, 1], [79, .5], [76, .5], [72, 1], [76, 1],
-    [77, 1], [76, .5], [74, .5], [72, .5], [74, .5], [72, 1],
+    [76, 1],
+    [76, .5],
+    [79, .5],
+    [84, 1],
+    [79, 1],
+    [83, 1],
+    [79, .5],
+    [74, .5],
+    [79, 2],
+    [81, 1],
+    [79, .5],
+    [76, .5],
+    [72, 1],
+    [76, 1],
+    [77, 1],
+    [76, .5],
+    [74, .5],
+    [72, .5],
+    [74, .5],
+    [72, 1],
   ];
   Float64List sq(double f, double d) =>
       tone(f, d, wave: 1, duty: 0.5, a: 0.003, r: 0.02, lpHz: 5000);
@@ -487,20 +684,41 @@ Float64List songArcade() {
   }
   const roots = [48, 43, 45, 41];
   const arps = [
-    [60, 64, 67, 72], [59, 62, 67, 71], [57, 60, 64, 69], [57, 60, 65, 69],
+    [60, 64, 67, 72],
+    [59, 62, 67, 71],
+    [57, 60, 64, 69],
+    [57, 60, 65, 69],
   ];
   for (var bar = 0; bar < 16; bar++) {
     for (var e = 0; e < 8; e++) {
       final off = (e == 2 || e == 6) ? 12 : 0;
-      main.add(tone(mtof(roots[bar % 4] + off), spb * 0.45, wave: 3, a: 0.003, r: 0.02),
-          (bar * 4 + e * 0.5) * spb, 0.5);
+      main.add(
+        tone(
+          mtof(roots[bar % 4] + off),
+          spb * 0.45,
+          wave: 3,
+          a: 0.003,
+          r: 0.02,
+        ),
+        (bar * 4 + e * 0.5) * spb,
+        0.5,
+      );
     }
     if (bar >= 8) {
       for (var s = 0; s < 16; s++) {
         main.add(
-            tone(mtof(arps[bar % 4][s % 4]), spb * 0.2,
-                wave: 1, duty: 0.125, a: 0.002, r: 0.02, lpHz: 4000),
-            (bar * 4 + s * 0.25) * spb, 0.1);
+          tone(
+            mtof(arps[bar % 4][s % 4]),
+            spb * 0.2,
+            wave: 1,
+            duty: 0.125,
+            a: 0.002,
+            r: 0.02,
+            lpHz: 4000,
+          ),
+          (bar * 4 + s * 0.25) * spb,
+          0.1,
+        );
       }
     }
   }
@@ -516,38 +734,88 @@ Float64List songEpic() {
   final main = newMix(loop);
   const roots = [50, 46, 43, 45];
   const stabs = [
-    [62, 65, 69], [58, 62, 65], [58, 62, 67], [57, 61, 64],
+    [62, 65, 69],
+    [58, 62, 65],
+    [58, 62, 67],
+    [57, 61, 64],
   ];
   for (var bar = 0; bar < 16; bar++) {
     final c = bar % 4;
     for (var e = 0; e < 8; e++) {
       final off = (e == 2 || e == 6) ? 12 : 0;
-      main.add(tone(mtof(roots[c] + off), spb * 0.45, wave: 2, lpHz: 700, a: 0.004, r: 0.03),
-          (bar * 4 + e * 0.5) * spb, 0.45);
+      main.add(
+        tone(
+          mtof(roots[c] + off),
+          spb * 0.45,
+          wave: 2,
+          lpHz: 700,
+          a: 0.004,
+          r: 0.03,
+        ),
+        (bar * 4 + e * 0.5) * spb,
+        0.45,
+      );
     }
     for (final bt in [0.0, 1.5, 2.0, 3.5]) {
       for (final nn in stabs[c]) {
-        main.add(brass(mtof(nn + 12), 0.3 * spb + (bt == 0 ? 0.25 * spb : 0), bright: 3000),
-            (bar * 4 + bt) * spb, 0.15);
+        main.add(
+          brass(
+            mtof(nn + 12),
+            0.3 * spb + (bt == 0 ? 0.25 * spb : 0),
+            bright: 3000,
+          ),
+          (bar * 4 + bt) * spb,
+          0.15,
+        );
       }
     }
   }
   const lead = <List<num>>[
-    [69, 1], [74, 1], [77, .5], [76, .5], [74, 1],
-    [70, 1.5], [74, .5], [77, 1], [82, 1],
-    [79, 1], [77, .5], [74, .5], [70, 1], [74, 1],
-    [73, 1], [76, 1], [81, 1.5], [-1, .5],
+    [69, 1],
+    [74, 1],
+    [77, .5],
+    [76, .5],
+    [74, 1],
+    [70, 1.5],
+    [74, .5],
+    [77, 1],
+    [82, 1],
+    [79, 1],
+    [77, .5],
+    [74, .5],
+    [70, 1],
+    [74, 1],
+    [73, 1],
+    [76, 1],
+    [81, 1.5],
+    [-1, .5],
   ];
   for (var rep = 1; rep < 4; rep++) {
-    seq(main, spb, rep * 16.0, lead,
-        (f, d) => brass(f, d, bright: 3500, vib: 0.006, r: 0.08), 0.25, legato: 0.95);
+    seq(
+      main,
+      spb,
+      rep * 16.0,
+      lead,
+      (f, d) => brass(f, d, bright: 3500, vib: 0.006, r: 0.08),
+      0.25,
+      legato: 0.95,
+    );
   }
   main.add(slide(600, 2400, 0.7), (31 * 2) * spb, 0.18);
   main.add(slide(2000, 400, 0.7), (63 * 1.0 - 0.0) * spb - 0.2, 0.18);
   drums(main, spb, 0, 16, 16, 0.25, 'x..x..x.x..x..x.', kick(), 0.9);
   for (var bar = 0; bar < 16; bar++) {
-    drums(main, spb, bar, 1, 16, 0.25,
-        bar % 4 == 3 ? '....x...x.x.xxxx' : '....x.......x...', snare(), 0.5);
+    drums(
+      main,
+      spb,
+      bar,
+      1,
+      16,
+      0.25,
+      bar % 4 == 3 ? '....x...x.x.xxxx' : '....x.......x...',
+      snare(),
+      0.5,
+    );
   }
   drums(main, spb, 0, 16, 16, 0.25, 'x.x.x.x.x.x.x.x.', hat(), 0.14);
   return loopFold(main, loop);
@@ -558,18 +826,68 @@ Float64List songFinal() {
   final loop = 96 * spe;
   final main = newMix(loop), bells = newMix(loop);
   const mel = <List<num>>[
-    [67, 3], [69, 1], [67, 2], [64, 6],
-    [67, 3], [69, 1], [67, 2], [64, 6],
-    [74, 4], [71, 2], [72, 6],
-    [69, 3], [72, 1], [71, 1], [69, 1], [67, 6],
-    [67, 3], [69, 1], [67, 2], [64, 6],
-    [74, 3], [77, 1], [74, 1], [71, 1], [72, 6],
-    [76, 3], [72, 1], [67, 1], [64, 1], [67, 3], [65, 1], [62, 2],
-    [60, 6], [-1, 6],
+    [67, 3],
+    [69, 1],
+    [67, 2],
+    [64, 6],
+    [67, 3],
+    [69, 1],
+    [67, 2],
+    [64, 6],
+    [74, 4],
+    [71, 2],
+    [72, 6],
+    [69, 3],
+    [72, 1],
+    [71, 1],
+    [69, 1],
+    [67, 6],
+    [67, 3],
+    [69, 1],
+    [67, 2],
+    [64, 6],
+    [74, 3],
+    [77, 1],
+    [74, 1],
+    [71, 1],
+    [72, 6],
+    [76, 3],
+    [72, 1],
+    [67, 1],
+    [64, 1],
+    [67, 3],
+    [65, 1],
+    [62, 2],
+    [60, 6],
+    [-1, 6],
   ];
-  seq(bells, spe, 0, mel, (f, d) => bell(f, ring: max(1.2, d + 0.6), bright: 0.6), 0.55,
-      legato: 1.0);
-  const prog = ['C', 'C', 'C', 'C', 'G', 'C', 'F', 'G', 'C', 'C', 'G', 'C', 'C', 'G', 'C', 'C'];
+  seq(
+    bells,
+    spe,
+    0,
+    mel,
+    (f, d) => bell(f, ring: max(1.2, d + 0.6), bright: 0.6),
+    0.55,
+    legato: 1.0,
+  );
+  const prog = [
+    'C',
+    'C',
+    'C',
+    'C',
+    'G',
+    'C',
+    'F',
+    'G',
+    'C',
+    'C',
+    'G',
+    'C',
+    'C',
+    'G',
+    'C',
+    'C',
+  ];
   const ch = {
     'C': [48, 52, 55],
     'G': [47, 50, 55],
@@ -580,14 +898,21 @@ Float64List songFinal() {
   for (var b = 0; b < 16; b++) {
     final c = ch[prog[b]]!;
     for (final nn in c) {
-      main.add(padNote(mtof(nn), 6 * spe, att: 0.5, rel: 0.6), b * 6 * spe, 0.11);
+      main.add(
+        padNote(mtof(nn), 6 * spe, att: 0.5, rel: 0.6),
+        b * 6 * spe,
+        0.11,
+      );
     }
     final bs = tone(mtof(rt[prog[b]]!), 2.8 * spe, a: 0.03, r: 0.2);
     main.add(bs, b * 6 * spe, 0.3);
     main.add(bs, (b * 6 + 3) * spe, 0.22);
     for (var e = 0; e < 6; e++) {
-      bells.add(bell(mtof(c[arpIdx[e]] + 24), ring: 0.7, bright: 0.5),
-          (b * 6 + e) * spe, 0.14);
+      bells.add(
+        bell(mtof(c[arpIdx[e]] + 24), ring: 0.7, bright: 0.5),
+        (b * 6 + e) * spe,
+        0.14,
+      );
     }
   }
   bells.echo(0.6, 0.38);
@@ -597,8 +922,12 @@ Float64List songFinal() {
 
 // ------------------------------------------------------------------------ sfx
 
-Float64List finish(Float64List x,
-    {double fin = 0.002, double fout = 0.01, double peak = 0.9}) {
+Float64List finish(
+  Float64List x, {
+  double fin = 0.002,
+  double fout = 0.01,
+  double peak = 0.9,
+}) {
   final n = x.length;
   final fi = max(1, (fin * sr).round());
   final fo = max(1, (fout * sr).round());
@@ -615,8 +944,12 @@ Float64List finish(Float64List x,
   return x;
 }
 
-Float64List bpNoise(double dur, double Function(double) fc, double Function(double) amp,
-    {double q = 0.4}) {
+Float64List bpNoise(
+  double dur,
+  double Function(double) fc,
+  double Function(double) amp, {
+  double q = 0.4,
+}) {
   final n = (dur * sr).round();
   final o = Float64List(n);
   var low = 0.0, band = 0.0;
@@ -637,7 +970,8 @@ Float64List sfxButton() {
   for (var i = 0; i < o.length; i++) {
     final t = i / sr;
     ph += (250 + 650 * exp(-t * 18)) / sr;
-    o[i] = sin(tau * ph) * exp(-t * 38) * min(1.0, t / 0.002) +
+    o[i] =
+        sin(tau * ph) * exp(-t * 38) * min(1.0, t / 0.002) +
         0.2 * nz() * exp(-t * 300);
   }
   return finish(o, fout: 0.015);
@@ -648,17 +982,25 @@ Float64List sfxBounce() {
   var ph = 0.0;
   for (var i = 0; i < o.length; i++) {
     final t = i / sr;
-    final f = (130 + 500 * exp(-t * 8)) * (1 + 0.18 * sin(tau * 20 * t) * exp(-t * 5));
+    final f =
+        (130 + 500 * exp(-t * 8)) *
+        (1 + 0.18 * sin(tau * 20 * t) * exp(-t * 5));
     ph += f / sr;
-    o[i] = (sin(tau * ph) + 0.3 * sin(tau * 2 * ph)) * exp(-t * 6) * min(1.0, t / 0.004);
+    o[i] =
+        (sin(tau * ph) + 0.3 * sin(tau * 2 * ph)) *
+        exp(-t * 6) *
+        min(1.0, t / 0.004);
   }
   return finish(o, fout: 0.04);
 }
 
 Float64List sfxEscape() {
-  final w = bpNoise(0.4, (t) => 400 + 3000 * pow(t / 0.4, 2).toDouble(),
-      (t) => pow(sin(pi * t / 0.4), 1.5).toDouble(),
-      q: 0.6);
+  final w = bpNoise(
+    0.4,
+    (t) => 400 + 3000 * pow(t / 0.4, 2).toDouble(),
+    (t) => pow(sin(pi * t / 0.4), 1.5).toDouble(),
+    q: 0.6,
+  );
   var ph = 0.0;
   for (var i = 0; i < w.length; i++) {
     final t = i / sr;
@@ -771,8 +1113,10 @@ Float64List sfxCollect() {
     final second = t >= 0.07;
     final f = second ? 1568.0 : 1175.0;
     final lt = second ? t - 0.07 : t;
-    o[i] = (sin(tau * f * t) + 0.3 * sin(tau * 2 * f * t)) *
-        exp(-lt * (second ? 16 : 25)) * min(1.0, lt / 0.002);
+    o[i] =
+        (sin(tau * f * t) + 0.3 * sin(tau * 2 * f * t)) *
+        exp(-lt * (second ? 16 : 25)) *
+        min(1.0, lt / 0.002);
   }
   return finish(o, fout: 0.03);
 }
@@ -789,9 +1133,12 @@ Float64List sfxStar() {
 
 Float64List sfxWater() {
   final r = Random(3);
-  final o = bpNoise(0.7, (t) => 3500 * exp(-t * 5) + 500,
-      (t) => exp(-t * 7) * min(1.0, t / 0.004),
-      q: 0.6);
+  final o = bpNoise(
+    0.7,
+    (t) => 3500 * exp(-t * 5) + 500,
+    (t) => exp(-t * 7) * min(1.0, t / 0.004),
+    q: 0.6,
+  );
   final m = Mix(0.7);
   m.mixIn(Mix(0.7)..d.setAll(0, o), 1.0);
   const times = [0.05, 0.12, 0.2, 0.3, 0.38, 0.5];
@@ -869,7 +1216,8 @@ Float64List sfxRadar() {
   final p = Float64List(n);
   for (var i = 0; i < n; i++) {
     final t = i / sr;
-    p[i] = sin(tau * 1050 * t) * exp(-t * 14) * min(1.0, t / 0.003) +
+    p[i] =
+        sin(tau * 1050 * t) * exp(-t * 14) * min(1.0, t / 0.003) +
         0.2 * sin(tau * 2100 * t) * exp(-t * 20);
   }
   m.add(p, 0.0, 1.0);
@@ -884,7 +1232,11 @@ Float64List sfxMagic() {
   for (var k = 0; k < 14; k++) {
     final f = 523.25 * pw(2.0, (sc[k % 5] + 12 * (k ~/ 5)) / 12.0);
     final t = k * 0.055;
-    m.add(bell(f, ring: min(0.45, 1.0 - t), bright: 1.5), t, 0.4 + 0.5 * k / 13);
+    m.add(
+      bell(f, ring: min(0.45, 1.0 - t), bright: 1.5),
+      t,
+      0.4 + 0.5 * k / 13,
+    );
   }
   m.add(slide(400, 3000, 0.8), 0.0, 0.12);
   return finish(m.d, fout: 0.06);
@@ -913,9 +1265,12 @@ Float64List sfxJingle() {
 }
 
 Float64List sfxWhoosh() {
-  final o = bpNoise(0.35, (t) => 300 + 2600 * sin(pi * t / 0.35),
-      (t) => pow(sin(pi * t / 0.35), 2).toDouble(),
-      q: 0.7);
+  final o = bpNoise(
+    0.35,
+    (t) => 300 + 2600 * sin(pi * t / 0.35),
+    (t) => pow(sin(pi * t / 0.35), 2).toDouble(),
+    q: 0.7,
+  );
   return finish(lp(o, 4000), fout: 0.03);
 }
 
