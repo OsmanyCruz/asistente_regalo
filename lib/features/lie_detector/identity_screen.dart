@@ -75,11 +75,9 @@ class _IdentityScreenState extends State<IdentityScreen> {
           flex: 5,
           child: Narrator(
             key: const ValueKey('id-intro'),
+            holdAtEnd: true,
             lines: S.identityIntro,
-            merge: false,
-            autoAdvance: true,
             size: 38,
-            extraHold: const {0: 1000},
             onLine: (i) {
               if (_line == i) return;
               WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -87,7 +85,7 @@ class _IdentityScreenState extends State<IdentityScreen> {
               });
             },
             onDone: () =>
-                _after(1300, () => setState(() => _phase = _IPhase.scan)),
+                _after(100, () => setState(() => _phase = _IPhase.scan)),
           ),
         ),
       ],
@@ -115,9 +113,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
             flex: 3,
             child: Narrator(
               key: const ValueKey('id-result'),
+              holdAtEnd: true,
               lines: S.identityResult,
-              merge: false,
-              autoAdvance: true,
               size: 40,
               onDone: () {
                 AudioService.instance.sfx(Sfx.victory, volume: 0.8);

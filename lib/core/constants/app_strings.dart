@@ -115,7 +115,7 @@ class S {
   ];
 
   /// Índice (en [identityIntro]) de la frase que lleva animación divertida.
-  static const identityFunnyLine = 3;
+  static const identityFunnyLine = 1;
   static const identityTitle = 'VERIFICACIÓN DE IDENTIDAD';
   static const identityInstruction =
       'Coloca tu dedo sobre el escáner y no lo levantes.';

@@ -67,7 +67,11 @@ class Narrator extends StatefulWidget {
     this.panel = true,
     this.bold = false,
     this.merge = true,
+    this.holdAtEnd = false,
   });
+
+  /// Espera un toque tras la última línea antes de llamar a onDone.
+  final bool holdAtEnd;
 
   /// Une líneas cortas consecutivas en un solo cuadro (menos toques).
   final bool merge;
@@ -97,6 +101,7 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
   Timer? _hold;
   int _i = 0;
   bool _done = false;
+  bool _fired = false;
   bool _inited = false;
 
   late List<String> _lines = _build();
@@ -128,6 +133,7 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
     if (!listEquals(old.lines, widget.lines)) {
       _lines = _build();
       _done = false;
+      _fired = false;
       _start(0);
     }
   }
@@ -159,7 +165,10 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
       if (!_done) {
         _done = true;
         setState(() {});
-        widget.onDone?.call();
+        if (!widget.holdAtEnd) {
+          _fired = true;
+          widget.onDone?.call();
+        }
       }
     } else if (widget.autoAdvance) {
       final n = _lines[_i].characters.length;
@@ -191,6 +200,10 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
     } else if (_type.isCompleted && _i < _lines.length - 1) {
       _hold?.cancel();
       _next();
+    } else if (widget.holdAtEnd && _done && !_fired) {
+      _fired = true;
+      setState(() {});
+      widget.onDone?.call();
     }
   }
 
@@ -212,7 +225,9 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
     );
     final line = _lines[_i];
     final chars = line.characters;
-    final waiting = _type.isCompleted && _i < _lines.length - 1;
+    final waiting =
+        _type.isCompleted &&
+        (_i < _lines.length - 1 || (widget.holdAtEnd && _done && !_fired));
 
     Widget text = AnimatedBuilder(
       animation: _type,

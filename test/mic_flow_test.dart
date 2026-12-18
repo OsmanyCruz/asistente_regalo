@@ -140,6 +140,8 @@ void main() {
         i++
       ) {
         await t.pump(const Duration(milliseconds: 200));
+        final n = find.byType(Narrator);
+        if (n.evaluate().isNotEmpty) await t.tap(n.first, warnIfMissed: false);
       }
       expect(mic!.stopped, isTrue);
       expect(AudioService.instance.sfxBlocked, isFalse);

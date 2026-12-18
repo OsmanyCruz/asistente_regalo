@@ -311,9 +311,10 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
       case 0:
         return Narrator(
           key: const ValueKey('mi-text'),
+          holdAtEnd: true,
           lines: S.momIntro,
           size: 36,
-          onDone: () => _after(600, () {
+          onDone: () => _after(100, () {
             AudioService.instance.sfx(Sfx.heartbeat, volume: 0.7);
             setState(() => _introStep = 1);
             _after(2400, () => setState(() => _introStep = 2));
@@ -363,9 +364,8 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
     if (_countStep == 0) {
       return Narrator(
         key: const ValueKey('mc-text'),
+        holdAtEnd: true,
         lines: S.momCount,
-        merge: false,
-        autoAdvance: true,
         size: 36,
         onDone: () => _after(500, () => setState(() => _countStep = 1)),
       );
@@ -564,10 +564,10 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
             flex: 3,
             child: Narrator(
               key: const ValueKey('call-ask'),
+              holdAtEnd: true,
               lines: const [S.momScanAsk],
               size: 32,
-              autoAdvance: true,
-              onDone: () => _after(1400, () => _go(MomPhase.momScan)),
+              onDone: () => _go(MomPhase.momScan),
             ),
           ),
         ],
