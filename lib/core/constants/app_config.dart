@@ -50,18 +50,18 @@ class GameConfig {
   double fallSpeed = 1;
 
   // Fase 1
-  double p1IntervalMin = 0.5, p1IntervalMax = 0.65;
-  double p1FallMin = 2.1, p1FallMax = 2.8;
+  double p1IntervalMin = 0.65, p1IntervalMax = 0.8;
+  double p1FallMin = 2.7, p1FallMax = 3.4;
   double p1Positive = 0.85;
 
   // Fase 2 (de 0.75→0.5 s y de 3→2 s de caída)
-  double p2IntervalStart = 0.5, p2IntervalEnd = 0.3;
-  double p2FallStart = 2.1, p2FallEnd = 1.4;
+  double p2IntervalStart = 0.65, p2IntervalEnd = 0.42;
+  double p2FallStart = 2.7, p2FallEnd = 1.7;
   double p2Positive = 0.70;
 
   // Fase 3 (lluvia de duchas)
-  double p3IntervalMin = 0.1, p3IntervalMax = 0.17;
-  double p3Fall = 1.25;
+  double p3IntervalMin = 0.2, p3IntervalMax = 0.3;
+  double p3Fall = 1.6;
   double p3Positive = 0.2;
 
   double basketFraction = 0.18;
