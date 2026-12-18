@@ -1,6 +1,2 @@
-Fotos del CAPTCHA (formato .webp, ver lib/features/family_captcha/family_photos_config.dart):
-
-Correctas (Osmany):  osmany_01 ... osmany_03
-Señuelos (famosos):  famoso_01 ... famoso_06
-
-Mientras no existan, la app muestra avatares temporales.
+Fotos del CAPTCHA (ya incluidas, recortadas en cuadrado).
+Ver lib/features/family_captcha/family_photos_config.dart para cambiarlas.

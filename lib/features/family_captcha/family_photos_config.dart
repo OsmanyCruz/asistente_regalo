@@ -25,52 +25,53 @@ class FamilyPhoto {
 
 /// Orden = posición inicial en la cuadrícula 3x3.
 ///
-/// Fotos de Osmany (las correctas, solo 3): osmany_01 … osmany_03.
-/// Fotos de famosos (señuelos, 6): famoso_01 … famoso_06.
+/// Fotos recortadas en cuadrado (512 px) con la cara centrada, en
+/// assets/images/family/. Osmany (las correctas): osmany_01 … osmany_03.
+/// Señuelos: famoso_*.
 const List<FamilyPhoto> familyPhotos = [
   FamilyPhoto(
     id: 'foto1',
-    path: 'assets/images/family/famoso_01.webp',
+    path: 'assets/images/family/famoso_fede.jpg',
     people: {Person.famoso},
   ),
   FamilyPhoto(
     id: 'foto2',
-    path: 'assets/images/family/osmany_01.webp',
+    path: 'assets/images/family/osmany_01.jpg',
     people: {Person.osmany},
   ),
   FamilyPhoto(
     id: 'foto3',
-    path: 'assets/images/family/famoso_02.webp',
+    path: 'assets/images/family/famoso_twice.jpg',
     people: {Person.famoso},
   ),
   FamilyPhoto(
     id: 'foto4',
-    path: 'assets/images/family/famoso_03.webp',
+    path: 'assets/images/family/famoso_trueno.jpg',
     people: {Person.famoso},
   ),
   FamilyPhoto(
     id: 'foto5',
-    path: 'assets/images/family/famoso_05.webp',
+    path: 'assets/images/family/famoso_caine.webp',
     people: {Person.famoso},
   ),
   FamilyPhoto(
     id: 'foto6',
-    path: 'assets/images/family/osmany_02.webp',
+    path: 'assets/images/family/osmany_02.jpg',
     people: {Person.osmany},
   ),
   FamilyPhoto(
     id: 'foto7',
-    path: 'assets/images/family/osmany_03.webp',
+    path: 'assets/images/family/osmany_03.jpg',
     people: {Person.osmany},
   ),
   FamilyPhoto(
     id: 'foto8',
-    path: 'assets/images/family/famoso_04.webp',
+    path: 'assets/images/family/famoso_illit.webp',
     people: {Person.famoso},
   ),
   FamilyPhoto(
     id: 'foto9',
-    path: 'assets/images/family/famoso_06.webp',
+    path: 'assets/images/family/famoso_robleis.jpg',
     people: {Person.famoso},
   ),
 ];
