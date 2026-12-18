@@ -197,14 +197,30 @@ class _MissionMapState extends State<MissionMap>
                         ),
                       ),
                     ),
-                  if (widget.banner != null)
-                    Center(
-                      child: BigPop(
-                        widget.banner!,
-                        key: ValueKey(widget.banner),
-                        size: portrait ? 40 : 54,
+                  if (widget.banner != null) ...[
+                    // Fondo oscuro: el texto dorado no se pierde entre los regalos.
+                    Positioned.fill(
+                      child: ColoredBox(
+                        color: Colors.black.withValues(alpha: 0.72),
                       ),
                     ),
+                    Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(context.s(16)),
+                        child: GlassPanel(
+                          color: AppColors.night,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: BigPop(
+                              widget.banner!,
+                              key: ValueKey(widget.banner),
+                              size: portrait ? 40 : 54,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               );
             },
