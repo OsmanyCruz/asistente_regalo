@@ -153,7 +153,7 @@ class _GiftSelectionScreenState extends State<GiftSelectionScreen> {
         return Column(
           children: [
             SizedBox(
-              height: context.s(44),
+              height: context.s(context.isPortrait ? 76 : 44),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
                 transitionBuilder: (c, a) => ScaleTransition(
@@ -162,12 +162,23 @@ class _GiftSelectionScreenState extends State<GiftSelectionScreen> {
                 ),
                 child: _message == null
                     ? const SizedBox.shrink()
-                    : Text(
-                        _message!,
+                    : FittedBox(
                         key: ValueKey(_msgKey),
-                        style: AppText.title(
-                          context.s(28),
-                          color: AppColors.gold,
+                        fit: BoxFit.scaleDown,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: context.isPortrait
+                                ? context.s(340)
+                                : context.s(900),
+                          ),
+                          child: Text(
+                            _message!,
+                            textAlign: TextAlign.center,
+                            style: AppText.title(
+                              context.s(28),
+                              color: AppColors.gold,
+                            ),
+                          ),
                         ),
                       ),
               ),

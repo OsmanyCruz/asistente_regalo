@@ -70,7 +70,11 @@ void main() {
           for (var i = 0; i < 25; i++) {
             await tester.pump(const Duration(milliseconds: 100));
           }
-          if (k == 0 || k == 3 || k == 7 || k == 12) {
+          if (Platform.environment['SHOTS_ALL'] != null ||
+              k == 0 ||
+              k == 3 ||
+              k == 7 ||
+              k == 12) {
             await _shot(tester, '${st.name}_${e.key}_$k');
           }
           final ready = find.text(S.ready);
