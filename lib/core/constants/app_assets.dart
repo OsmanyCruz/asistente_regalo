@@ -5,11 +5,14 @@ enum Music {
   scanner('scanner'),
   arcade('arcade'),
   epicShower('epic_shower'),
-  finale('christmas_final');
+  finale('christmas_final'),
+  // Pista de baile de la tía Javi: archivo sustituible (si falta, se usa otra).
+  kpop('kpop_dance', 'mp3');
 
-  const Music(this.file);
+  const Music(this.file, [this.ext = 'wav']);
   final String file;
-  String get source => 'audio/music/$file.wav';
+  final String ext;
+  String get source => 'audio/music/$file.$ext';
 }
 
 enum Sfx {

@@ -72,12 +72,16 @@ class _DebugPanelState extends State<DebugPanel> {
     String? identity,
     String? challenge,
     String? game,
+    String? mission,
+    String? location,
   }) {
     Navigator.pop(context);
     DevHooks.challengePhase = challenge;
     DevHooks.gamePhase = game;
     DevHooks.momPhase = mom;
     DevHooks.identityPhase = identity;
+    DevHooks.missionStart = mission;
+    DevHooks.locationPhase = location;
     c.goTo(st);
     c.reloadScene();
   }
@@ -133,8 +137,64 @@ class _DebugPanelState extends State<DebugPanel> {
               onPressed: () => _jump(AdventureStage.momDetector, mom: e.value),
             ),
           ActionChip(
-            label: const Text('Radar de Santa'),
+            label: const Text('Radar 1'),
             onPressed: () => _jump(AdventureStage.giftLocation),
+          ),
+          ActionChip(
+            label: const Text('Ubicación bloqueada'),
+            onPressed: () =>
+                _jump(AdventureStage.giftLocation, location: 'error'),
+          ),
+          ActionChip(
+            label: const Text('Carta de Santa'),
+            onPressed: () => _jump(AdventureStage.santaLetter),
+          ),
+          ActionChip(
+            label: const Text('Mapa de misiones'),
+            onPressed: () =>
+                _jump(AdventureStage.familyMissions, mission: 'map'),
+          ),
+          for (var i = 1; i <= 5; i++)
+            ActionChip(
+              label: Text('Misión $i'),
+              onPressed: () =>
+                  _jump(AdventureStage.familyMissions, mission: 'm$i'),
+            ),
+          for (final e in const {
+            'Misión imposible': 'm6',
+            'Revelación': 'm6reveal',
+            'Error 404 cabello': 'm6analysis',
+            'Peluquería': 'm6hair',
+            'Mapa completo': 'all',
+          }.entries)
+            ActionChip(
+              label: Text(e.key),
+              onPressed: () =>
+                  _jump(AdventureStage.familyMissions, mission: e.value),
+            ),
+          ActionChip(
+            label: const Text('Radar definitivo'),
+            onPressed: () => _jump(AdventureStage.finalLocation),
+          ),
+          ActionChip(
+            label: const Text('Completar misión activa'),
+            onPressed: () {
+              final m = DevHooks.missions;
+              final i = m?.activeIndex;
+              if (m != null && i != null) m.debugComplete(i);
+            },
+          ),
+          ActionChip(
+            label: const Text('Reiniciar misiones'),
+            onPressed: () => DevHooks.missions?.reset(),
+          ),
+          ActionChip(
+            label: const Text('Adelantar temporizador'),
+            onPressed: () => DevHooks.skipTimer.value++,
+          ),
+          ActionChip(
+            label: const Text('Ganar cachipún'),
+            onPressed: () => DevHooks.rpsWin.value++,
           ),
           ActionChip(
             label: const Text('Desenlace final'),

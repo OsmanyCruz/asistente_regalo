@@ -13,6 +13,8 @@ import '../../core/theme/responsive.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../debug/debug_panel.dart';
 import '../family_captcha/family_captcha_screen.dart';
+import '../family_missions/family_missions_screen.dart';
+import '../family_missions/screens/santa_letter_screen.dart';
 import '../finale/finale_screen.dart';
 import '../gift_selection/gift_selection_screen.dart';
 import '../lie_detector/identity_screen.dart';
@@ -84,8 +86,11 @@ class _AdventureScreenState extends State<AdventureScreen>
       case AdventureStage.fingerprintScanner:
       case AdventureStage.momDetector:
       case AdventureStage.giftLocation:
-      case AdventureStage.santaClues:
+      case AdventureStage.finalLocation:
         a.playMusic(Music.scanner);
+      case AdventureStage.santaLetter:
+      case AdventureStage.familyMissions:
+        a.playMusic(Music.finale);
       case AdventureStage.gameIntroduction:
       case AdventureStage.gamePlaying:
       case AdventureStage.gameResult:
@@ -122,6 +127,8 @@ class _AdventureScreenState extends State<AdventureScreen>
     AdventureStage.gameChallenge => ChallengeScreen(controller: _c),
     AdventureStage.fingerprintScanner => IdentityScreen(controller: _c),
     AdventureStage.momDetector => MomDetectorScreen(controller: _c),
+    AdventureStage.santaLetter => SantaLetterScreen(controller: _c),
+    AdventureStage.familyMissions => FamilyMissionsScreen(controller: _c),
     AdventureStage.gameIntroduction ||
     AdventureStage.gamePlaying ||
     AdventureStage.gameResult => NutellaGameScreen(controller: _c),

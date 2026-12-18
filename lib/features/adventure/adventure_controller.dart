@@ -12,7 +12,9 @@ enum AdventureStage {
   fingerprintScanner,
   momDetector,
   giftLocation,
-  santaClues,
+  santaLetter,
+  familyMissions,
+  finalLocation,
   emotionalMessage,
   christmasEnding,
 }
@@ -82,7 +84,7 @@ String sceneKeyFor(AdventureStage s) => switch (s) {
   AdventureStage.gamePlaying ||
   AdventureStage.gameResult => 'game',
   AdventureStage.giftLocation ||
-  AdventureStage.santaClues ||
+  AdventureStage.finalLocation ||
   AdventureStage.emotionalMessage ||
   AdventureStage.christmasEnding => 'finale',
   _ => s.name,

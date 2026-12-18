@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import '../constants/app_assets.dart';
 import '../constants/app_config.dart';
@@ -62,7 +63,7 @@ class AudioService {
   }
 
   /// Cambia de música con transición suave. Nunca suenan dos a la vez.
-  Future<void> playMusic(Music m) async {
+  Future<void> playMusic(Music m, {int startAtSec = 0}) async {
     if (_off || _current == m) return;
     _current = m;
     final gen = ++_gen;
@@ -82,10 +83,24 @@ class AudioService {
       await p.setReleaseMode(ReleaseMode.loop);
       await p.setVolume(0);
       await p.play(AssetSource(m.source), volume: 0);
+      if (startAtSec > 0) {
+        await p.seek(Duration(seconds: startAtSec)).catchError((_) {});
+      }
       if (_paused) await p.pause();
       await _ramp(1, 700, gen);
     } catch (_) {
       // Recurso ausente o plataforma sin audio: la experiencia continúa.
+    }
+  }
+
+  /// Elige la pista de baile: la canción local si existe y, si no, otra
+  /// pista del juego. Nunca falla.
+  Future<Music> resolveDanceTrack() async {
+    try {
+      await rootBundle.load('assets/${Music.kpop.source}');
+      return Music.kpop;
+    } catch (_) {
+      return Music.arcade;
     }
   }
 

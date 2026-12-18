@@ -1,11 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../core/art/art.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_config.dart';
-import '../../core/constants/app_strings.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -16,6 +16,9 @@ import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/effects.dart';
 import '../../core/widgets/scene_background.dart';
 import '../adventure/adventure_controller.dart';
+import '../debug/dev_hooks.dart';
+import '../family_missions/config/family_missions_strings.dart';
+import '../family_missions/widgets/santa_envelope.dart';
 import 'animated_radar.dart';
 
 /// Desenlace: radar, pistas de Santa, mensaje emotivo y pantalla final.
@@ -31,19 +34,21 @@ class FinaleScreen extends StatelessWidget {
   Widget _page() {
     final stage = controller.stage;
     switch (stage) {
-      case AdventureStage.santaClues:
-        return _SantaClues(
-          key: const ValueKey('clues'),
-          controller: controller,
-        );
       case AdventureStage.emotionalMessage:
         return _Emotional(key: const ValueKey('emo'), controller: controller);
       case AdventureStage.christmasEnding:
         return const ChristmasEnding(key: ValueKey('end'));
+      case AdventureStage.finalLocation:
+        return _GiftLocation(
+          key: const ValueKey('loc-final'),
+          controller: controller,
+          finalAttempt: true,
+        );
       default:
         return _GiftLocation(
           key: const ValueKey('loc'),
           controller: controller,
+          finalAttempt: false,
         );
     }
   }
@@ -51,284 +56,416 @@ class FinaleScreen extends StatelessWidget {
 
 // ------------------------------------------------------------ localización
 
+enum _Loc { unlocked, search, located, error, blocked, wtf, message, distance }
+
+/// Radar de localización. Se usa dos veces con la misma base:
+///  · primer intento: busca, localiza y de pronto aparece el bloqueo + sobre.
+///  · intento definitivo: desbloqueo, nueva búsqueda y cuenta de metros.
 class _GiftLocation extends StatefulWidget {
-  const _GiftLocation({super.key, required this.controller});
+  const _GiftLocation({
+    super.key,
+    required this.controller,
+    required this.finalAttempt,
+  });
   final AdventureController controller;
+  final bool finalAttempt;
 
   @override
   State<_GiftLocation> createState() => _GiftLocationState();
 }
 
 class _GiftLocationState extends State<_GiftLocation>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _p = AnimationController(
     vsync: this,
-    duration: DevConfig.dur(9000),
+    duration: DevConfig.dur(widget.finalAttempt ? 6000 : 9000),
+  );
+  late final AnimationController _shake = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
   );
   Timer? _ping;
-  Timer? _next;
+  final List<Timer> _timers = [];
   int _msg = -1;
-  bool _found = false;
+  int _dist = 0;
+  late _Loc _phase = widget.finalAttempt ? _Loc.unlocked : _Loc.search;
+  bool _pressed = false;
+  bool _advanced = false;
+
+  AdventureStage get _stage => widget.finalAttempt
+      ? AdventureStage.finalLocation
+      : AdventureStage.giftLocation;
 
   @override
   void initState() {
     super.initState();
     _p.addListener(() {
       final m = (_p.value * 3).floor().clamp(0, 2);
-      if (m != _msg) setState(() => _msg = m);
+      if (m != _msg && _phase == _Loc.search) setState(() => _msg = m);
     });
-    _p.forward().whenComplete(_complete);
     _ping = Timer.periodic(const Duration(milliseconds: 1500), (_) {
-      if (!_found && !AppPause.paused) {
+      if (_phase == _Loc.search && !AppPause.paused) {
         AudioService.instance.sfx(Sfx.radar, volume: 0.6);
       }
     });
-    AudioService.instance.sfx(Sfx.radar, volume: 0.6);
+    if (widget.finalAttempt) {
+      AudioService.instance.sfx(Sfx.magic);
+      _after(2200, _startSearch);
+    } else {
+      _startSearch();
+    }
+    final dbg = DevHooks.locationPhase;
+    DevHooks.locationPhase = null;
+    if (dbg == 'error') _after(100, _showError);
   }
 
-  void _complete() {
-    if (!mounted) return;
-    AudioService.instance.sfx(Sfx.correct);
-    AudioService.instance.sfx(Sfx.magic, volume: 0.7);
-    setState(() => _found = true);
-    _next = Timer(DevConfig.dur(2200), () {
-      if (mounted) widget.controller.advance(AdventureStage.giftLocation);
+  void _after(int ms, VoidCallback f) => _timers.add(
+    Timer(DevConfig.dur(ms), () {
+      if (mounted) f();
+    }),
+  );
+
+  void _startSearch() {
+    setState(() {
+      _phase = _Loc.search;
+      _msg = 0;
     });
+    AudioService.instance.sfx(Sfx.radar, volume: 0.6);
+    _p.forward().whenComplete(_located);
+  }
+
+  void _located() {
+    if (!mounted || _phase != _Loc.search) return;
+    final a = AudioService.instance;
+    a.sfx(Sfx.correct);
+    a.sfx(Sfx.magic, volume: 0.7);
+    setState(() => _phase = _Loc.located);
+    if (widget.finalAttempt) {
+      _after(1800, _startDistance);
+    } else {
+      _after(1500, _showError);
+    }
+  }
+
+  // ----- intento 1: error súbito -----
+
+  void _showError() {
+    if (!mounted || _phase == _Loc.error) return;
+    final a = AudioService.instance;
+    unawaited(a.stopMusic(fadeMs: 100));
+    a.sfx(Sfx.alert);
+    a.sfx(Sfx.incorrect);
+    _shake.forward(from: 0);
+    setState(() => _phase = _Loc.error);
+    _after(2300, () {
+      a.sfx(Sfx.escape, volume: 0.7);
+      setState(() => _phase = _Loc.blocked);
+    });
+    _after(4200, () => setState(() => _phase = _Loc.wtf));
+  }
+
+  void _wtfDone() {
+    if (_phase != _Loc.wtf) return;
+    _after(1500, () {
+      AudioService.instance.sfx(Sfx.phone);
+      setState(() => _phase = _Loc.message);
+    });
+  }
+
+  // ----- intento definitivo: metros -----
+
+  void _startDistance() {
+    setState(() {
+      _phase = _Loc.distance;
+      _dist = 0;
+    });
+    void step() {
+      if (!mounted) return;
+      if (_dist < M.distances.length) {
+        AudioService.instance.sfx(Sfx.radar, volume: 0.4 + 0.1 * _dist);
+        _after(1250, () {
+          setState(() => _dist++);
+          step();
+        });
+      } else {
+        AudioService.instance.sfx(Sfx.magic);
+        AudioService.instance.sfx(Sfx.victory, volume: 0.6);
+        _after(3800, () {
+          if (_advanced) return;
+          _advanced = true;
+          widget.controller.advance(_stage);
+        });
+      }
+    }
+
+    AudioService.instance.sfx(Sfx.radar, volume: 0.4);
+    step();
   }
 
   @override
   void dispose() {
     _ping?.cancel();
-    _next?.cancel();
+    for (final t in _timers) {
+      t.cancel();
+    }
+    _shake.dispose();
     _p.dispose();
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final text = _found ? S.located : (_msg < 0 ? S.radar[0] : S.radar[_msg]);
-    return SceneBackground(
-      style: BgStyle.scanner,
-      lights: true,
-      child: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.all(context.s(40)),
-          child: AdaptiveSplit(
-            flex: const [5, 5],
-            portraitFlex: const [5, 4],
-            gap: context.s(30),
-            first: Center(
-              child: FittedBox(child: AnimatedRadar(found: _found, size: 420)),
+  String get _text {
+    switch (_phase) {
+      case _Loc.unlocked:
+        return M.unlocked;
+      case _Loc.search:
+        if (widget.finalAttempt) {
+          return _msg <= 0 ? M.updating : M.radar[_msg.clamp(1, 2)];
+        }
+        return _msg < 0 ? M.radar[0] : M.radar[_msg];
+      case _Loc.located:
+        return M.located;
+      case _Loc.distance:
+        return _dist < M.distances.length ? M.distances[_dist] : M.located;
+      default:
+        return '';
+    }
+  }
+
+  Widget _errorView(BuildContext context) {
+    final blocked = _phase != _Loc.error;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Flexible(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: ArtIcon(Art.lock, size: context.s(blocked ? 150 : 190)),
+          ),
+        ),
+        SizedBox(height: context.s(14)),
+        if (_phase == _Loc.error)
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: BigPop(M.errorBig, size: 64, color: AppColors.red),
+          )
+        else
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              M.blocked,
+              textAlign: TextAlign.center,
+              style: AppText.title(context.s(42), color: AppColors.red),
             ),
-            second: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                GlassPanel(
-                  color: _found ? AppColors.gold : AppColors.night,
-                  child: SizedBox(
-                    height: context.s(120),
-                    width: double.infinity,
-                    child: Center(
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
-                        transitionBuilder: (c, a) => ScaleTransition(
-                          scale: a,
-                          child: FadeTransition(opacity: a, child: c),
-                        ),
-                        child: FittedBox(
-                          key: ValueKey(text),
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            text,
-                            textAlign: TextAlign.center,
-                            style: AppText.title(
-                              context.s(38),
-                              color: _found
-                                  ? AppColors.gold
-                                  : AppColors.warmWhite,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: context.s(24)),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: AnimatedBuilder(
-                    animation: _p,
-                    builder: (_, _) => Stack(
-                      children: [
-                        Container(
-                          height: context.s(26),
-                          color: Colors.black.withValues(alpha: 0.4),
-                        ),
-                        FractionallySizedBox(
-                          widthFactor: _p.value.clamp(0.02, 1),
-                          child: Container(
-                            height: context.s(26),
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [AppColors.green, AppColors.gold],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: context.s(14)),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    for (var i = 0; i < 3; i++)
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: context.s(8)),
-                        child: Icon(
-                          _msg >= i || _found
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
-                          color: AppColors.green,
-                          size: context.s(30),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+          ),
+        if (_phase == _Loc.wtf || _phase == _Loc.message) ...[
+          SizedBox(height: context.s(10)),
+          if (_phase == _Loc.wtf)
+            SizedBox(
+              height: context.s(220),
+              child: Narrator(
+                key: const ValueKey('loc-wtf'),
+                lines: M.whatsGoingOn,
+                merge: false,
+                size: 34,
+                onDone: _wtfDone,
+              ),
             ),
+        ],
+      ],
+    );
+  }
+
+  Widget _messageView(BuildContext context) => Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          M.message,
+          textAlign: TextAlign.center,
+          style: AppText.title(context.s(34), color: AppColors.warmWhite),
+        ),
+      ),
+      SizedBox(height: context.s(10)),
+      Flexible(
+        child: FittedBox(
+          child: TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.6, end: 1),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.elasticOut,
+            builder: (_, v, c) => Transform.scale(scale: v, child: c),
+            child: const SantaEnvelope(open: 0, width: 300),
           ),
         ),
       ),
-    );
-  }
-}
+      SizedBox(height: context.s(10)),
+      DelayedReveal(
+        delay: const Duration(milliseconds: 800),
+        child: BounceButton(
+          label: M.openMessage,
+          color: AppColors.green,
+          fontSize: 30,
+          minWidth: 340,
+          onTap: () {
+            if (_pressed) return;
+            _pressed = true;
+            widget.controller.advance(AdventureStage.giftLocation);
+          },
+        ),
+      ),
+    ],
+  );
 
-// ------------------------------------------------------------ pistas
-
-class _SantaClues extends StatefulWidget {
-  const _SantaClues({super.key, required this.controller});
-  final AdventureController controller;
-
-  @override
-  State<_SantaClues> createState() => _SantaCluesState();
-}
-
-class _SantaCluesState extends State<_SantaClues> {
-  bool _done = false;
-  int _line = 0;
-  String? _wrong;
-
-  @override
-  Widget build(BuildContext context) {
-    final lines = [...S.clueIntro, ...S.clues];
-    final isClue = _line >= S.clueIntro.length;
-    return SceneBackground(
-      style: BgStyle.finale,
-      lights: true,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const SunRays(),
-          SafeArea(
-            child: Padding(
-              padding: EdgeInsets.all(context.s(40)),
-              child: AdaptiveSplit(
-                flex: const [3, 7],
-                portraitFlex: const [2, 8],
-                gap: 0,
-                first: Center(
-                  child: FittedBox(
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: isClue ? 1 : 0.0),
-                      duration: const Duration(milliseconds: 500),
-                      builder: (_, v, _) => Transform.rotate(
-                        angle: -0.15 + v * 0.1,
-                        child: ArtIcon(Art.santaHat, size: 260),
+  Widget _info(BuildContext context) {
+    final found = _phase == _Loc.located || _phase == _Loc.distance;
+    final text = _text;
+    final distance = _phase == _Loc.distance;
+    final last = distance && _dist >= M.distances.length;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        GlassPanel(
+          color: found ? AppColors.gold : AppColors.night,
+          child: SizedBox(
+            height: context.s(distance ? 190 : 120),
+            width: double.infinity,
+            child: Center(
+              child: last
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          M.distanceLabel,
+                          style: AppText.title(
+                            context.s(26),
+                            color: AppColors.warmWhite,
+                          ),
+                        ),
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: BigPop(M.distanceFinal, size: 64),
+                          ),
+                        ),
+                      ],
+                    )
+                  : AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      transitionBuilder: (c, a) => ScaleTransition(
+                        scale: a,
+                        child: FadeTransition(opacity: a, child: c),
+                      ),
+                      child: FittedBox(
+                        key: ValueKey(text),
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          text,
+                          textAlign: TextAlign.center,
+                          style: AppText.title(
+                            context.s(distance ? 76 : 38),
+                            color: found ? AppColors.gold : AppColors.warmWhite,
+                          ),
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ),
+        SizedBox(height: context.s(24)),
+        if (!distance)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: AnimatedBuilder(
+              animation: _p,
+              builder: (_, _) => Stack(
+                children: [
+                  Container(
+                    height: context.s(26),
+                    color: Colors.black.withValues(alpha: 0.4),
+                  ),
+                  FractionallySizedBox(
+                    widthFactor: _p.value.clamp(0.02, 1),
+                    child: Container(
+                      height: context.s(26),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [AppColors.green, AppColors.gold],
+                        ),
                       ),
                     ),
                   ),
-                ),
-                second: Column(
-                  children: [
-                    Expanded(
-                      child: Narrator(
-                        key: const ValueKey('clue-lines'),
-                        merge: false,
-                        lines: lines,
-                        size: 38,
-                        extraHold: const {5: 1500, 6: 700},
-                        onLine: (i) {
-                          AudioService.instance.sfx(
-                            i >= S.clueIntro.length ? Sfx.magic : Sfx.select,
-                            volume: 0.6,
-                          );
-                          if (mounted) {
-                            WidgetsBinding.instance.addPostFrameCallback((_) {
-                              if (mounted) setState(() => _line = i);
-                            });
-                          }
-                        },
-                        onDone: () => setState(() => _done = true),
-                      ),
-                    ),
-                    SizedBox(
-                      height: context.s(_wrong == null ? 190 : 250),
-                      child: _done
-                          ? DelayedReveal(
-                              child: Column(
-                                children: [
-                                  if (_wrong != null)
-                                    Padding(
-                                      padding: EdgeInsets.only(
-                                        bottom: context.s(10),
-                                      ),
-                                      child: Text(
-                                        _wrong!,
-                                        textAlign: TextAlign.center,
-                                        style: AppText.title(
-                                          context.s(26),
-                                          color: AppColors.gold,
-                                        ),
-                                      ),
-                                    ),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: BounceButton(
-                                      label: S.guessMom,
-                                      color: AppColors.magic,
-                                      fontSize: 28,
-                                      height: 72,
-                                      onTap: () => setState(
-                                        () => _wrong = S.guessMomWrong,
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(height: context.s(14)),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: BounceButton(
-                                      label: S.guessOsmany,
-                                      color: AppColors.green,
-                                      fontSize: 28,
-                                      height: 72,
-                                      onTap: () => widget.controller.advance(
-                                        AdventureStage.santaClues,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                          : null,
-                    ),
-                  ],
-                ),
+                ],
               ),
             ),
           ),
-        ],
+        SizedBox(height: context.s(14)),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < 3; i++)
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: context.s(8)),
+                child: Icon(
+                  _msg >= i || found
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                  color: AppColors.green,
+                  size: context.s(30),
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final errorMode =
+        _phase == _Loc.error || _phase == _Loc.blocked || _phase == _Loc.wtf;
+    final found = _phase == _Loc.located || _phase == _Loc.distance;
+    Widget content;
+    if (_phase == _Loc.message) {
+      content = _messageView(context);
+    } else if (errorMode) {
+      content = _errorView(context);
+    } else {
+      content = AdaptiveSplit(
+        flex: const [5, 5],
+        portraitFlex: const [5, 4],
+        gap: context.s(30),
+        first: Center(
+          child: FittedBox(child: AnimatedRadar(found: found, size: 420)),
+        ),
+        second: _info(context),
+      );
+    }
+    return AnimatedBuilder(
+      animation: _shake,
+      builder: (_, child) => Transform.translate(
+        offset: Offset(
+          math.sin(_shake.value * 40) * 12 * (1 - _shake.value),
+          0,
+        ),
+        child: child,
+      ),
+      child: SceneBackground(
+        style: widget.finalAttempt ? BgStyle.finale : BgStyle.scanner,
+        lights: true,
+        snow: widget.finalAttempt,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (errorMode)
+              ColoredBox(color: AppColors.red.withValues(alpha: 0.18)),
+            SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(context.s(40)),
+                child: content,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -336,6 +473,9 @@ class _SantaCluesState extends State<_SantaClues> {
 
 // ------------------------------------------------------------ mensaje emotivo
 
+enum _Em { lines, noHair, love, done }
+
+/// Desenlace cálido: baja el humor poco a poco, sin efectos de error.
 class _Emotional extends StatefulWidget {
   const _Emotional({super.key, required this.controller});
   final AdventureController controller;
@@ -345,12 +485,65 @@ class _Emotional extends StatefulWidget {
 }
 
 class _EmotionalState extends State<_Emotional> {
-  Timer? _t;
+  _Em _p = _Em.lines;
+  final List<Timer> _timers = [];
 
   @override
   void dispose() {
-    _t?.cancel();
+    for (final t in _timers) {
+      t.cancel();
+    }
     super.dispose();
+  }
+
+  void _after(int ms, VoidCallback f) => _timers.add(
+    Timer(DevConfig.dur(ms), () {
+      if (mounted) f();
+    }),
+  );
+
+  void _toNoHair() => _after(2000, () => setState(() => _p = _Em.noHair));
+
+  void _toLove() => _after(1200, () {
+    AudioService.instance.sfx(Sfx.heartbeat, volume: 0.6);
+    setState(() => _p = _Em.love);
+    // «Te quiere muchísimo» se queda a la vista al menos 3 s.
+    _after(4200, () {
+      if (_p == _Em.love) {
+        widget.controller.advance(AdventureStage.emotionalMessage);
+      }
+    });
+  });
+
+  Widget _body(BuildContext context) {
+    switch (_p) {
+      case _Em.lines:
+        return Narrator(
+          key: const ValueKey('emo-lines'),
+          lines: M.emotional,
+          merge: false,
+          size: 38,
+          bold: true,
+          onDone: _toNoHair,
+        );
+      case _Em.noHair:
+        return Narrator(
+          key: const ValueKey('emo-nohair'),
+          lines: M.noHair,
+          merge: false,
+          size: 40,
+          bold: true,
+          onDone: _toLove,
+        );
+      case _Em.love:
+      case _Em.done:
+        return Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: BigPop(M.loveYou, size: 86, color: AppColors.pink),
+          ),
+        );
+    }
   }
 
   @override
@@ -360,26 +553,12 @@ class _EmotionalState extends State<_Emotional> {
     child: Stack(
       fit: StackFit.expand,
       children: [
-        const FloatingArt(art: Art.star, count: 16),
-        const FloatingArt(art: Art.heart, count: 7),
+        const FloatingArt(art: Art.star, count: 10),
+        FloatingArt(art: Art.heart, count: _p == _Em.love ? 12 : 4),
         SafeArea(
           child: Padding(
             padding: EdgeInsets.all(context.s(50)),
-            child: Narrator(
-              key: const ValueKey('emo-lines'),
-              lines: S.emotional,
-              size: 40,
-              bold: true,
-              extraHold: const {0: 1200, 1: 1500},
-              onDone: () {
-                // Tiempo suficiente para leer el mensaje completo.
-                _t = Timer(DevConfig.dur(5500), () {
-                  if (mounted) {
-                    widget.controller.advance(AdventureStage.emotionalMessage);
-                  }
-                });
-              },
-            ),
+            child: _body(context),
           ),
         ),
       ],
@@ -470,7 +649,7 @@ class _ChristmasEndingState extends State<ChristmasEnding> {
                   Expanded(
                     child: Narrator(
                       key: const ValueKey('end-lines'),
-                      lines: S.ending1,
+                      lines: M.ending,
                       size: 42,
                       bold: true,
                       merge: false,
@@ -491,7 +670,7 @@ class _ChristmasEndingState extends State<ChristmasEnding> {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: BigPop(
-                                S.merryChristmas,
+                                M.merry,
                                 key: const ValueKey('merry'),
                                 size: 54,
                               ),
@@ -501,7 +680,7 @@ class _ChristmasEndingState extends State<ChristmasEnding> {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: BigPop(
-                              S.endingQuestion,
+                              M.question,
                               size: 90,
                               color: AppColors.warmWhite,
                             ),
@@ -513,7 +692,7 @@ class _ChristmasEndingState extends State<ChristmasEnding> {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: BigPop(
-                                S.endingGift,
+                                M.giftLine,
                                 key: const ValueKey('gift'),
                                 size: 60,
                                 color: AppColors.gold,
