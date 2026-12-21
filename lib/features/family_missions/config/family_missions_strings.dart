@@ -74,7 +74,7 @@ class M {
   static const m1Scan = 'Comprobando nivel de cariño…';
   static const m1Done = '✅ ¡BESITO CONFIRMADO!';
   static const m1Success = [
-    'El papá acaba de recibir su primer regalo de Navidad. ❤️',
+    'El papá acaba de recibir un regalo de Navidad. ❤️',
   ];
 
   // ---------------- Misión 2: Lela ----------------
