@@ -255,7 +255,11 @@ class _ImpossibleMissionScreenState extends State<ImpossibleMissionScreen> {
               ),
             ),
           ),
-          ContinueButton(delayMs: 2000, onTap: () => _go(ImpossiblePhase.last)),
+          ContinueButton(
+            key: const ValueKey('m6-imagination-btn'),
+            delayMs: 2000,
+            onTap: () => _go(ImpossiblePhase.last),
+          ),
         ],
       ),
       ImpossiblePhase.last => Column(
@@ -276,6 +280,7 @@ class _ImpossibleMissionScreenState extends State<ImpossibleMissionScreen> {
             ),
           ),
           ContinueButton(
+            key: const ValueKey('m6-last-btn'),
             delayMs: 1500,
             label: M.goButton,
             onTap: () => _go(ImpossiblePhase.countdown),

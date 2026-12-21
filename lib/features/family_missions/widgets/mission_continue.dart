@@ -28,6 +28,14 @@ class ContinueButton extends StatefulWidget {
 class _ContinueButtonState extends State<ContinueButton> {
   bool _pressed = false;
 
+  // Si Flutter reutiliza este botón en otra pantalla (misma posición en el
+  // árbol), debe volver a quedar activo: nunca puede quedarse «ya pulsado».
+  @override
+  void didUpdateWidget(ContinueButton old) {
+    super.didUpdateWidget(old);
+    _pressed = false;
+  }
+
   @override
   Widget build(BuildContext context) => SizedBox(
     height: context.s(110),
