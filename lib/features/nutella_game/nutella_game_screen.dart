@@ -521,6 +521,7 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
                   key: const ValueKey('game-intro'),
                   lines: [...S.gameIntro, ...S.gameInstructions],
                   size: 34,
+                  holdAtEnd: true,
                   onDone: () => setState(() {
                     _phase = _G.legend;
                   }),

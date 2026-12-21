@@ -235,6 +235,10 @@ class _GiftSelectionScreenState extends State<GiftSelectionScreen> {
                         extraHold: _phase == _Phase.win
                             ? const {2: 1200}
                             : const {},
+                        holdAtEnd:
+                            _phase == _Phase.intro ||
+                            _phase == _Phase.momChoice ||
+                            _phase == _Phase.osmanyChoice,
                         onDone: _topDone,
                       ),
                     ),

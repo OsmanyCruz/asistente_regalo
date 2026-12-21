@@ -61,7 +61,8 @@ class _IdentityScreenState extends State<IdentityScreen> {
     key: const ValueKey('id-intro'),
     lines: S.identityIntro,
     size: 40,
-    onDone: () => _after(1100, () => setState(() => _phase = _IPhase.scan)),
+    holdAtEnd: true,
+    onDone: () => setState(() => _phase = _IPhase.scan),
   );
 
   Widget _scan(BuildContext context) => FingerScanner(

@@ -746,10 +746,11 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
                       key: const ValueKey('p-all'),
                       lines: S.allHere,
                       size: 34,
-                      onDone: () => _after(2000, () {
+                      holdAtEnd: true,
+                      onDone: () {
                         AudioService.instance.sfx(Sfx.whoosh, volume: 0.6);
                         setState(() => _pStep = 4);
-                      }),
+                      },
                     ),
             ),
             SizedBox(

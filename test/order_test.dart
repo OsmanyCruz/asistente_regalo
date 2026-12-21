@@ -13,6 +13,10 @@ Future<void> _tap(WidgetTester t, bool Function() until, int max) async {
     await t.pump(const Duration(milliseconds: 300));
     final n = find.byType(Narrator);
     if (n.evaluate().isNotEmpty) await t.tap(n.first, warnIfMissed: false);
+    final b = find.text('➜ SEGUIR');
+    if (b.evaluate().isNotEmpty && !until()) {
+      await t.tap(b.first, warnIfMissed: false);
+    }
   }
 }
 

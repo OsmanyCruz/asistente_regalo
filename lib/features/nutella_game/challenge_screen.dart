@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import '../family_missions/widgets/mission_continue.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/art/art.dart';
 import '../../core/constants/app_assets.dart';
-import '../../core/constants/app_config.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -59,12 +60,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     super.dispose();
   }
 
-  void _after(int ms, VoidCallback f) => _timers.add(
-    Timer(DevConfig.dur(ms), () {
-      if (mounted) f();
-    }),
-  );
-
   void _go(_C p) {
     if (mounted) setState(() => _phase = p);
   }
@@ -85,7 +80,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     final a = AudioService.instance;
     a.sfx(Sfx.magic);
     _go(_C.idea);
-    _after(1900, () => _go(_C.hint));
   }
 
   void _enterGames() {
@@ -93,7 +87,6 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     a.sfx(Sfx.victory, volume: 0.7);
     a.sfx(Sfx.collect);
     _go(_C.games);
-    _after(2800, () => _go(_C.dare));
   }
 
   Widget _suspicion(BuildContext context) => Stack(
@@ -128,10 +121,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
               size: 38,
               extraHold: const {0: 1000},
               onLine: _onLine,
-              onDone: () {
-                setState(() => _thinkingLine = true);
-                _after(1500, _enterIdea);
-              },
+              holdAtEnd: true,
+              onDone: _enterIdea,
             ),
           ),
         ],
@@ -143,6 +134,10 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     fit: StackFit.expand,
     children: [
       const SunRays(),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: ContinueButton(delayMs: 1800, onTap: () => _go(_C.hint)),
+      ),
       Center(
         child: _Pop(
           child: Column(
@@ -161,7 +156,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     key: const ValueKey('ch-hint'),
     lines: S.challengeHint,
     size: 40,
-    onDone: () => _after(1100, _enterGames),
+    holdAtEnd: true,
+    onDone: _enterGames,
   );
 
   Widget _games(BuildContext context) => Stack(
@@ -169,6 +165,10 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
     children: [
       const Confetti(),
       const FloatingArt(art: Art.star, count: 14),
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: ContinueButton(delayMs: 1800, onTap: () => _go(_C.dare)),
+      ),
       Center(
         child: _Pop(
           child: Padding(

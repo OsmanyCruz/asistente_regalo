@@ -922,30 +922,74 @@ void paintHeart(Canvas c, Rect r, double t) {
   );
 }
 
+/// Huella dactilar: óvalo con crestas en arcos concéntricos (patrón de lazo),
+/// un núcleo en forma de «U» invertida y crestas planas curvadas abajo.
 void paintFingerprint(Canvas c, Rect r, double t) {
-  final cc = r.center;
-  final maxR = r.shortestSide * 0.48;
+  final w = r.width * 0.86;
+  final h = r.height * 0.98;
+  final cx = r.center.dx;
+  final top = r.center.dy - h / 2;
+  final stroke = r.shortestSide * 0.034;
   final p = Paint()
     ..style = PaintingStyle.stroke
     ..strokeCap = StrokeCap.round
-    ..strokeWidth = maxR * 0.06
+    ..strokeWidth = stroke
     ..color = Colors.white;
-  for (var i = 1; i <= 8; i++) {
-    final rad = maxR * i / 8;
-    final start = -math.pi * 0.95 + i * 0.35;
-    final gap = 0.5 + (i % 3) * 0.25;
-    c.drawArc(
-      Rect.fromCircle(
-        center: cc.translate(0, maxR * 0.06 * (i % 2)),
-        radius: rad,
-      ),
-      start,
-      math.pi * 2 - gap - (i == 8 ? 0.9 : 0),
+  final oval = Rect.fromCenter(center: r.center, width: w, height: h);
+  c.save();
+  c.clipPath(Path()..addOval(oval.inflate(stroke * 0.6)));
+  // Crestas en arco que rodean el núcleo (de fuera hacia dentro).
+  const n = 9;
+  for (var i = 0; i < n; i++) {
+    final k = i / (n - 1); // 0 = exterior, 1 = interior
+    final rx = w * 0.5 * (1.0 - 0.88 * k);
+    final ry = h * 0.52 * (1.0 - 0.80 * k);
+    final cy = top + h * (0.56 + 0.06 * k);
+    final path = Path();
+    // arco superior desde la izquierda hasta la derecha, bajando por los lados
+    final down = h * (0.30 - 0.12 * k);
+    path.moveTo(cx - rx, cy + down);
+    path.lineTo(cx - rx, cy);
+    path.arcTo(
+      Rect.fromCenter(center: Offset(cx, cy), width: rx * 2, height: ry * 2),
+      math.pi,
+      math.pi,
       false,
-      p,
     );
+    path.lineTo(cx + rx, cy + down * (0.9 + 0.1 * (i % 2)));
+    c.drawPath(path, p);
   }
-  c.drawCircle(cc, maxR * 0.04, _fill(Colors.white));
+  // Núcleo: «U» invertida pequeña y punto.
+  final core = Path()
+    ..moveTo(cx - w * 0.055, top + h * 0.72)
+    ..lineTo(cx - w * 0.055, top + h * 0.52)
+    ..arcTo(
+      Rect.fromCenter(
+        center: Offset(cx, top + h * 0.52),
+        width: w * 0.11,
+        height: w * 0.11,
+      ),
+      math.pi,
+      math.pi,
+      false,
+    )
+    ..lineTo(cx + w * 0.055, top + h * 0.66);
+  c.drawPath(core, p);
+  // Crestas inferiores (curvas suaves bajo el lazo), con interrupciones.
+  for (var i = 0; i < 4; i++) {
+    final y = top + h * (0.80 + i * 0.065);
+    final lw = w * (0.46 - i * 0.06);
+    final gap = w * 0.06 * ((i % 2) + 1);
+    final left = Path()
+      ..moveTo(cx - lw, y - h * 0.02)
+      ..quadraticBezierTo(cx - lw * 0.5, y + h * 0.035, cx - gap, y);
+    final right = Path()
+      ..moveTo(cx + gap, y)
+      ..quadraticBezierTo(cx + lw * 0.55, y + h * 0.035, cx + lw, y - h * 0.02);
+    c.drawPath(left, p);
+    c.drawPath(right, p);
+  }
+  c.restore();
 }
 
 void paintShield(Canvas c, Rect r, double t) {

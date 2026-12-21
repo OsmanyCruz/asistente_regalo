@@ -24,14 +24,15 @@ abstract class MicService {
     if (kDebugMode && DevHooks.micMode.value != null) {
       return FakeMicService(DevHooks.micMode.value!);
     }
-    return FakeMicService('voice');
+    return FakeMicService('voice', voiceAtMs: 8000);
   };
 }
 
 /// Micrófono simulado (pruebas y panel debug).
 /// [mode]: ready/voice, silence, low, denied, unavailable.
 class FakeMicService implements MicService {
-  FakeMicService(this.mode, {this.noiseDb = -62});
+  FakeMicService(this.mode, {this.noiseDb = -62, this.voiceAtMs = 2200});
+  final int voiceAtMs;
   final String mode;
   final double noiseDb;
   bool stopped = false;
@@ -54,7 +55,7 @@ class FakeMicService implements MicService {
       if (t > 1500) {
         if (mode == 'low') v = noiseDb + 8;
         if (mode == 'voice' || mode == 'ready') {
-          if (t > 2200) v = noiseDb + 24 + 5 * ((_n % 5) / 4.0);
+          if (t > voiceAtMs) v = noiseDb + 24 + 5 * ((_n % 5) / 4.0);
         }
       }
       _ctrl.add(v);
