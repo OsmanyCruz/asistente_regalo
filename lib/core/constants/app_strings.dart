@@ -133,7 +133,7 @@ class S {
     (0.4, '🧬 Comprobando identidad…'),
     (0.6, '🍫 Detectando restos de Nutella…'),
     (0.8, '🎮 Detectando exceso de Roblox…'),
-    (1.0, '🎵 Niveles de K-pop extremadamente altos…'),
+    (1.0, '🎵 Niveles de ritmo extremadamente altos…'),
   ];
   static const identityDone = '✅ ¡IDENTIDAD CONFIRMADA!';
   static const identityLifted = [
