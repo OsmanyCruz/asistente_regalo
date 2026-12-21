@@ -153,7 +153,8 @@ class M {
   static const m5Rule = 'Debes jugar al cachipún hasta conseguir ganarle.';
   static const m5Start = '⚔️ ¡QUE COMIENCE EL DUELO!';
   static String round(int n) => 'RONDA $n';
-  static const won = '🏆 GANÉ';
+  static const won = '🏆 ¡YA GANÉ!';
+  static const m5Playing = '¡A JUGAR! ✊ ✋ ✌️';
   static const lost = '😭 PERDÍ';
   static const tie = '🤝 EMPATAMOS';
   static const lostLines = [

@@ -214,9 +214,7 @@ void main() {
   }
 
   group('cachipún', () {
-    testWidgets('perder y empatar vuelven al marcador; ganar pide al tío', (
-      t,
-    ) async {
+    testWidgets('solo se marca cuando ganó; luego pide al tío', (t) async {
       t.view.physicalSize = const Size(844, 390);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
@@ -234,25 +232,9 @@ void main() {
       await t.pump(const Duration(seconds: 3));
       await t.tap(find.text(M.m5Start));
       await t.pump(const Duration(seconds: 1));
-      expect(find.text(M.round(1)), findsOneWidget);
-      await t.tap(find.text(M.lost));
-      await t.pump(const Duration(seconds: 1));
-      await _tapNarr(t, () => find.text(M.another).evaluate().isNotEmpty, 100);
-      await t.pump(const Duration(seconds: 2));
-      await t.tap(find.text(M.another));
-      await t.pump(const Duration(seconds: 1));
-      expect(find.text(M.round(2)), findsOneWidget);
-      await t.tap(find.text(M.tie));
-      await t.pump(const Duration(seconds: 1));
-      await _tapNarr(
-        t,
-        () => find.text(M.tieButton).evaluate().isNotEmpty,
-        100,
-      );
-      await t.pump(const Duration(seconds: 2));
-      await t.tap(find.text(M.tieButton));
-      await t.pump(const Duration(seconds: 1));
-      expect(find.text(M.round(3)), findsOneWidget);
+      expect(find.text(M.m5Playing), findsOneWidget);
+      expect(find.text(M.lost), findsNothing);
+      expect(find.text(M.tie), findsNothing);
       await t.tap(find.text(M.won));
       await t.pump(const Duration(seconds: 1));
       expect(find.text(M.champion), findsOneWidget);

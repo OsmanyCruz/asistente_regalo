@@ -34,7 +34,6 @@ class RpsMissionScreen extends StatefulWidget {
 
 class _RpsMissionScreenState extends State<RpsMissionScreen> {
   _R _p = _R.lines;
-  int _round = 1;
   bool _winReady = false;
   bool _bigReady = false;
   bool _locked = false; // evita doble pulsación de resultados
@@ -94,7 +93,6 @@ class _RpsMissionScreenState extends State<RpsMissionScreen> {
 
   void _nextRound() {
     setState(() {
-      _round++;
       _locked = false;
       _p = _R.board;
     });
@@ -190,7 +188,7 @@ class _RpsMissionScreenState extends State<RpsMissionScreen> {
       children: [
         FittedBox(
           fit: BoxFit.scaleDown,
-          child: BigPop(M.round(_round), key: ValueKey(_round), size: 64),
+          child: const BigPop(M.m5Playing, size: 64),
         ),
         Expanded(
           child: Center(child: FittedBox(child: _versus(context))),
@@ -204,25 +202,9 @@ class _RpsMissionScreenState extends State<RpsMissionScreen> {
               label: M.won,
               color: AppColors.green,
               fontSize: big,
-              minWidth: 260,
-              height: 92,
+              minWidth: 360,
+              height: 100,
               onTap: () => _result(_R.won),
-            ),
-            BounceButton(
-              label: M.lost,
-              color: AppColors.red,
-              fontSize: big,
-              minWidth: 260,
-              height: 92,
-              onTap: () => _result(_R.lost),
-            ),
-            BounceButton(
-              label: M.tie,
-              color: AppColors.deepBlue,
-              fontSize: big,
-              minWidth: 260,
-              height: 92,
-              onTap: () => _result(_R.tie),
             ),
           ],
         ),
