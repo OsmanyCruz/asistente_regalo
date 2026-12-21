@@ -280,16 +280,30 @@ class AudioService {
   /// Silencia los efectos (p. ej. mientras el detector escucha el micrófono).
   bool sfxBlocked = false;
 
+  Future<void>? _warm;
+
+  /// Crea (una sola vez) los reproductores de efectos y deja en caché todos
+  /// los sonidos, para que el primer efecto no provoque un tirón: antes el
+  /// primer descuento del juego creaba reproductores y cargaba el archivo en
+  /// pleno juego.
+  Future<void> warmUp() => _warm ??= _doWarmUp();
+
+  Future<void> _doWarmUp() async {
+    if (_off) return;
+    try {
+      for (var i = 0; i < 12; i++) {
+        final p = AudioPlayer();
+        await p.setPlayerMode(PlayerMode.lowLatency);
+        _pool.add(p);
+      }
+      await AudioCache.instance.loadAll([for (final s in Sfx.values) s.source]);
+    } catch (_) {}
+  }
+
   Future<void> sfx(Sfx s, {double volume = 1}) async {
     if (_off || muted.value || sfxBlocked) return;
     try {
-      if (_pool.isEmpty) {
-        for (var i = 0; i < 12; i++) {
-          final p = AudioPlayer();
-          await p.setPlayerMode(PlayerMode.lowLatency);
-          _pool.add(p);
-        }
-      }
+      await warmUp();
       // Un reproductor libre: así un sonido largo (éxito, victoria) no lo
       // corta otro efecto que llegue justo después.
       final p = _pool.firstWhere(

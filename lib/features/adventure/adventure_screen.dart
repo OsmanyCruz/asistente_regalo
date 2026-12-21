@@ -46,6 +46,7 @@ class _AdventureScreenState extends State<AdventureScreen>
     WidgetsBinding.instance.addObserver(this);
     _c.addListener(_onChange);
     _music();
+    unawaited(AudioService.instance.warmUp());
   }
 
   @override
