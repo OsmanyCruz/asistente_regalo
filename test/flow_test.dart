@@ -7,7 +7,7 @@ Future<void> _boot(WidgetTester tester) async {
   tester.view.physicalSize = const Size(1600, 1000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(const GiftApp());
+  await tester.pumpWidget(const GiftApp(splash: false));
 }
 
 /// Pasa los diálogos tocando la zona de texto hasta que aparezca [target].

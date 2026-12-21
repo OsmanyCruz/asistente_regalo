@@ -3,16 +3,28 @@ import 'package:flutter/material.dart';
 import 'core/constants/app_strings.dart';
 import 'core/theme/app_theme.dart';
 import 'features/adventure/adventure_screen.dart';
+import 'features/splash/splash_screen.dart';
 
-class GiftApp extends StatelessWidget {
-  const GiftApp({super.key});
+class GiftApp extends StatefulWidget {
+  /// [splash]: pantalla de carga inicial (las pruebas la desactivan).
+  const GiftApp({super.key, this.splash = true});
+  final bool splash;
+
+  @override
+  State<GiftApp> createState() => _GiftAppState();
+}
+
+class _GiftAppState extends State<GiftApp> {
+  late bool _loading = widget.splash;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: S.appName,
     debugShowCheckedModeBanner: false,
     theme: AppTheme.theme,
-    home: const AdventureScreen(),
+    home: _loading
+        ? SplashScreen(onStart: () => setState(() => _loading = false))
+        : const AdventureScreen(),
     builder: (context, child) =>
         Stack(children: [child ?? const SizedBox(), const _EmojiWarmup()]),
   );

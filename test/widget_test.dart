@@ -17,7 +17,7 @@ void main() {
     tester.view.physicalSize = const Size(1600, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const GiftApp());
+    await tester.pumpWidget(const GiftApp(splash: false));
     await tester.pump(const Duration(seconds: 1));
     expect(find.textContaining('¡Hola, Agustina!'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

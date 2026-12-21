@@ -111,9 +111,17 @@ class NutellaEngine {
   /// En vertical (móvil) el campo es estrecho: objetos y cesta se agrandan.
   double get _boost => height > width * 1.05 ? 1.6 : 1.0;
 
-  double get itemSize => math.min(width * 0.085 * _boost, height * 0.17);
-  double get basketW =>
-      width * cfg.basketFraction * difficulty.basketScale * _boost;
+  // En pantallas anchas (escritorio) se limitan los tamaños: el móvil se ve
+  // bien y en escritorio la cesta y los objetos salían gigantes.
+  static const _maxItem = 80.0;
+  static const _maxBasket = 190.0;
+
+  double get itemSize =>
+      math.min(math.min(width * 0.085 * _boost, height * 0.17), _maxItem);
+  double get basketW => math.min(
+    width * cfg.basketFraction * difficulty.basketScale * _boost,
+    _maxBasket,
+  );
   double get basketH => basketW * 0.62;
   double get _floorTop => height - basketH - height * 0.035;
 
