@@ -60,7 +60,7 @@ class S {
     'Vamos a comprobarlo…',
   ];
   static const captchaQuestion =
-      'Selecciona todas las fotos donde aparezca la persona más guapa de todos ellos.';
+      'Selecciona las fotos donde aparezca la persona más guapa.';
   static const verify = 'VERIFICAR';
   static const captchaAgustina = [
     '¡Uyyyy! Estás muy cerca. 👀',
