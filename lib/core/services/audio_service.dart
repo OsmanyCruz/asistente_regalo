@@ -39,7 +39,6 @@ class AudioService {
 
   Music? get currentMusic => _current;
 
-
   /// Los navegadores bloquean el audio hasta el primer gesto del usuario:
   /// al recibirlo se reintenta la música actual.
   Future<void> onUserGesture() async {
