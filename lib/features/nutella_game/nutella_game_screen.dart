@@ -326,6 +326,34 @@ class _NutellaGameScreenState extends State<NutellaGameScreen>
         const RepaintBoundary(
           child: CustomPaint(painter: ArcadeBackdrop(), size: Size.infinite),
         ),
+        // Calienta la tipografía y los emojis de los avisos del juego (casi
+        // invisible): así el primer aviso no provoca un tirón al aparecer.
+        Positioned(
+          left: 0,
+          top: 0,
+          width: 2,
+          height: 2,
+          child: IgnorePointer(
+            child: ClipRect(
+              child: Opacity(
+                opacity: 0.01,
+                child: Text(
+                  [
+                    S.msgStar,
+                    S.msgShower,
+                    S.msgSoap,
+                    S.msgNutella,
+                    ...S.alertLines,
+                    S.showerRain,
+                  ].join(' '),
+                  maxLines: 1,
+                  softWrap: false,
+                  style: AppText.title(context.s(30), color: AppColors.gold),
+                ),
+              ),
+            ),
+          ),
+        ),
         const SceneBackground(
           gradient: false,
           stars: false,
