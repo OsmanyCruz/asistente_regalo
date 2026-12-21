@@ -25,7 +25,7 @@ class MissionConfig {
   static int danceSeconds = 15;
 
   /// Segundo de la canción desde el que empieza el baile.
-  static int danceStartSecond = 0;
+  static int danceStartSecond = 27;
 
   /// Música de fondo de las misiones (a la que se vuelve tras el baile).
   static const missionMusic = Music.finale;
