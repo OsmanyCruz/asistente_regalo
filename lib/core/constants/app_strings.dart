@@ -238,7 +238,7 @@ class S {
     'SE HA DETECTADO UNA AMENAZA.',
     '¡MAMÁ HA DICHO QUE ES HORA DE DUCHARSE!',
   ];
-  static const alertCount = ['3…', '2…', '1…'];
+  static const alertCount = ['3', '2', '1'];
   static const showerRain = '🚿 ¡LLUVIA DE DUCHAS!';
   static const lose = [
     '¡Uyyyy! ¡Casi lo consigues!',
