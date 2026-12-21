@@ -39,19 +39,17 @@ class AudioService {
 
   Music? get currentMusic => _current;
 
-  bool _unlocked = false;
 
   /// Los navegadores bloquean el audio hasta el primer gesto del usuario:
   /// al recibirlo se reintenta la música actual.
   Future<void> onUserGesture() async {
     unawaited(ensurePlaying());
-    final first = !_unlocked;
-    _unlocked = true;
     final m = _wanted;
     if (m == null) return;
-    // Primer gesto: se reinicia siempre. Después, solo si la pista falló y
-    // se quedó sin reproductor (así la música vuelve en cualquier escena).
-    if (first || _music == null || _current == null) {
+    // Si la música ya suena NO se reinicia (sigue donde iba); ensurePlaying
+    // la reanuda si el navegador la había dejado en pausa. Solo se vuelve a
+    // lanzar si falló y se quedó sin reproductor.
+    if (_music == null || _current == null) {
       _current = null;
       await playMusic(m);
     }
