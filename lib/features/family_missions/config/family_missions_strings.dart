@@ -66,7 +66,7 @@ class M {
   static const m1Title = 'UN BESITO PARA EL PAPÁ';
   static const m1Lines = [
     '¡Comencemos con algo facilito!',
-    'Busca al papá y dale un beso enorme en la mejilla.',
+    'Busca a el papá y dale un beso enorme en la mejilla.',
     '¡De esos que suenan MUAAAAAC!',
   ];
   static const m1Prompt =
