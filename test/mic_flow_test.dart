@@ -133,7 +133,6 @@ void main() {
       await t.tap(find.text(S.activate));
       await t.pump(const Duration(milliseconds: 200));
       expect(created, 1);
-      expect(AudioService.instance.sfxBlocked, isTrue);
       for (
         var i = 0;
         i < 80 && find.byType(FingerScanner).evaluate().isEmpty;

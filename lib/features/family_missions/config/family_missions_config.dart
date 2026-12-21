@@ -22,7 +22,7 @@ class MissionConfig {
   static int hugSeconds = 10;
 
   /// Baile con la tía Javi.
-  static int danceSeconds = 15;
+  static int danceSeconds = 20;
 
   /// Segundo de la canción desde el que empieza el baile.
   static int danceStartSecond = 27;

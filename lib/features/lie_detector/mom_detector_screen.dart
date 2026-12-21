@@ -143,9 +143,8 @@ class _MomDetectorScreenState extends State<MomDetectorScreen>
 
   void _quietAudio() {
     final a = AudioService.instance;
-    a.sfxBlocked = true;
+    // Micrófono simulado: la música y los efectos siguen sonando.
     a.stopLoop();
-    a.duck(0);
   }
 
   void _restoreAudio() {

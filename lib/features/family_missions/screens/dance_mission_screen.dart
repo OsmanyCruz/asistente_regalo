@@ -24,7 +24,7 @@ import '../widgets/mission_scene.dart';
 
 enum _D { intro, prepare, dancing, applause, confirm }
 
-/// Misión 3: baile de 15 s con la tía Javi. La pista es un archivo local
+/// Misión 3: baile de 20 s con la tía Javi. La pista es un archivo local
 /// sustituible; si falta se usa otra pista del juego y nunca da error.
 class DanceMissionScreen extends StatefulWidget {
   const DanceMissionScreen({super.key, required this.onComplete});
@@ -72,14 +72,14 @@ class _DanceMissionScreenState extends State<DanceMissionScreen>
     );
   }
 
-  Future<void> _startMusic() async {
+  /// Carga la canción en pausa durante la intro/cuenta atrás para que suene
+  /// en cuanto aparece «¡A BAILAR!».
+  Future<void> _preloadMusic() async {
     final a = AudioService.instance;
     _musicChanged = true;
     final track = await a.resolveDanceTrack();
     if (!mounted || !_musicChanged) return;
-    await a.stopMusic(fadeMs: 300);
-    if (!mounted) return;
-    await a.playMusic(
+    await a.preloadMusic(
       track,
       startAtSec: track == Music.kpop ? MissionConfig.danceStartSecond : 0,
     );
@@ -87,6 +87,7 @@ class _DanceMissionScreenState extends State<DanceMissionScreen>
 
   void _prepare() {
     AudioService.instance.sfx(Sfx.whoosh);
+    unawaited(_preloadMusic());
     setState(() {
       _p = _D.prepare;
       _pressed = false;
@@ -94,7 +95,7 @@ class _DanceMissionScreenState extends State<DanceMissionScreen>
   }
 
   void _begin() {
-    unawaited(_startMusic());
+    unawaited(AudioService.instance.startPreloaded());
     _clock.start();
     setState(() {
       _t = 0;

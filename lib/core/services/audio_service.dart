@@ -65,7 +65,7 @@ class AudioService {
   /// o con el volumen atascado en 0, la repara sin esperar a un cambio de escena.
   void startWatchdog() {
     _watchdog ??= Timer.periodic(const Duration(milliseconds: 1500), (_) {
-      if (_off || _paused || _ops > 0) return;
+      if (_off || _paused || _preloaded || _ops > 0) return;
       final m = _wanted;
       if (m == null) return;
       if (_music == null || _current == null) {
@@ -99,7 +99,7 @@ class AudioService {
   /// Si la música debería sonar pero el reproductor está parado, la reanuda.
   Future<void> ensurePlaying() async {
     final p = _music;
-    if (_off || _paused || p == null) return;
+    if (_off || _paused || _preloaded || p == null) return;
     try {
       if (p.state != PlayerState.playing) await p.resume();
     } catch (_) {}
@@ -166,6 +166,64 @@ class AudioService {
       }
     } finally {
       _ops--;
+    }
+  }
+
+  bool _preloaded = false;
+  Future<void>? _preloading;
+
+  /// Prepara una pista en pausa (cargada y colocada en [startAtSec]) para
+  /// que [startPreloaded] la haga sonar al instante.
+  Future<void> preloadMusic(Music m, {int startAtSec = 0}) {
+    final f = _preload(m, startAtSec);
+    _preloading = f;
+    return f;
+  }
+
+  Future<void> _preload(Music m, int startAtSec) async {
+    if (_off) return;
+    _wanted = m;
+    _current = m;
+    final gen = ++_gen;
+    _ops++;
+    try {
+      var p = _music;
+      if (p != null) {
+        await _ramp(0, 250, gen);
+        if (gen != _gen) return;
+        await p.stop().catchError((_) {});
+      } else {
+        p = AudioPlayer();
+        _music = p;
+        await p.setReleaseMode(ReleaseMode.loop);
+      }
+      if (gen != _gen) return;
+      _fade = 0;
+      _preloaded = true;
+      await p.setVolume(0);
+      await p.setSource(AssetSource(m.source));
+      if (startAtSec > 0) await p.seek(Duration(seconds: startAtSec));
+    } catch (_) {
+      _preloaded = false;
+      if (gen == _gen) _current = null;
+    } finally {
+      _ops--;
+    }
+  }
+
+  /// Hace sonar de inmediato la pista preparada con [preloadMusic].
+  Future<void> startPreloaded() async {
+    if (_off) return;
+    try {
+      await _preloading;
+      final p = _music;
+      if (!_preloaded || p == null) return;
+      _preloaded = false;
+      _fade = 1;
+      await p.setVolume(_musicLevel);
+      await p.resume();
+    } catch (_) {
+      _preloaded = false;
     }
   }
 
