@@ -18,6 +18,7 @@ import '../../core/widgets/scene_background.dart';
 import '../adventure/adventure_controller.dart';
 import '../debug/dev_hooks.dart';
 import '../family_missions/config/family_missions_strings.dart';
+import '../family_missions/widgets/mission_continue.dart';
 import '../family_missions/widgets/santa_envelope.dart';
 import 'animated_radar.dart';
 
@@ -91,6 +92,7 @@ class _GiftLocationState extends State<_GiftLocation>
   late _Loc _phase = widget.finalAttempt ? _Loc.unlocked : _Loc.search;
   bool _pressed = false;
   bool _advanced = false;
+  bool _distReady = false;
 
   AdventureStage get _stage => widget.finalAttempt
       ? AdventureStage.finalLocation
@@ -161,15 +163,12 @@ class _GiftLocationState extends State<_GiftLocation>
       a.sfx(Sfx.escape, volume: 0.7);
       setState(() => _phase = _Loc.blocked);
     });
-    _after(4200, () => setState(() => _phase = _Loc.wtf));
   }
 
   void _wtfDone() {
     if (_phase != _Loc.wtf) return;
-    _after(1500, () {
-      AudioService.instance.sfx(Sfx.phone);
-      setState(() => _phase = _Loc.message);
-    });
+    AudioService.instance.sfx(Sfx.phone);
+    setState(() => _phase = _Loc.message);
   }
 
   // ----- intento definitivo: metros -----
@@ -190,11 +189,7 @@ class _GiftLocationState extends State<_GiftLocation>
       } else {
         AudioService.instance.sfx(Sfx.magic);
         AudioService.instance.sfx(Sfx.victory, volume: 0.6);
-        _after(3800, () {
-          if (_advanced) return;
-          _advanced = true;
-          widget.controller.advance(_stage);
-        });
+        _after(2500, () => setState(() => _distReady = true));
       }
     }
 
@@ -257,6 +252,11 @@ class _GiftLocationState extends State<_GiftLocation>
               style: AppText.title(context.s(42), color: AppColors.red),
             ),
           ),
+        if (_phase == _Loc.blocked)
+          ContinueButton(
+            delayMs: 1500,
+            onTap: () => setState(() => _phase = _Loc.wtf),
+          ),
         if (_phase == _Loc.wtf || _phase == _Loc.message) ...[
           SizedBox(height: context.s(10)),
           if (_phase == _Loc.wtf)
@@ -265,7 +265,7 @@ class _GiftLocationState extends State<_GiftLocation>
               child: Narrator(
                 key: const ValueKey('loc-wtf'),
                 lines: M.whatsGoingOn,
-                merge: false,
+                holdAtEnd: true,
                 size: 34,
                 onDone: _wtfDone,
               ),
@@ -375,6 +375,15 @@ class _GiftLocationState extends State<_GiftLocation>
           ),
         ),
         SizedBox(height: context.s(24)),
+        if (last && _distReady)
+          ContinueButton(
+            delayMs: 0,
+            onTap: () {
+              if (_advanced) return;
+              _advanced = true;
+              widget.controller.advance(_stage);
+            },
+          ),
         if (!distance)
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
@@ -489,34 +498,12 @@ class _Emotional extends StatefulWidget {
 
 class _EmotionalState extends State<_Emotional> {
   _Em _p = _Em.lines;
-  final List<Timer> _timers = [];
+  void _toNoHair() => setState(() => _p = _Em.noHair);
 
-  @override
-  void dispose() {
-    for (final t in _timers) {
-      t.cancel();
-    }
-    super.dispose();
-  }
-
-  void _after(int ms, VoidCallback f) => _timers.add(
-    Timer(DevConfig.dur(ms), () {
-      if (mounted) f();
-    }),
-  );
-
-  void _toNoHair() => _after(2000, () => setState(() => _p = _Em.noHair));
-
-  void _toLove() => _after(1200, () {
+  void _toLove() {
     AudioService.instance.sfx(Sfx.heartbeat, volume: 0.6);
     setState(() => _p = _Em.love);
-    // «Te quiere muchísimo» se queda a la vista al menos 3 s.
-    _after(4200, () {
-      if (_p == _Em.love) {
-        widget.controller.advance(AdventureStage.emotionalMessage);
-      }
-    });
-  });
+  }
 
   Widget _body(BuildContext context) {
     switch (_p) {
@@ -524,7 +511,7 @@ class _EmotionalState extends State<_Emotional> {
         return Narrator(
           key: const ValueKey('emo-lines'),
           lines: M.emotional,
-          merge: false,
+          holdAtEnd: true,
           size: 38,
           bold: true,
           onDone: _toNoHair,
@@ -533,18 +520,30 @@ class _EmotionalState extends State<_Emotional> {
         return Narrator(
           key: const ValueKey('emo-nohair'),
           lines: M.noHair,
-          merge: false,
+          holdAtEnd: true,
           size: 40,
           bold: true,
           onDone: _toLove,
         );
       case _Em.love:
       case _Em.done:
-        return Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: BigPop(M.loveYou, size: 86, color: AppColors.pink),
-          ),
+        return Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: BigPop(M.loveYou, size: 86, color: AppColors.pink),
+                ),
+              ),
+            ),
+            // El mensaje se queda a la vista al menos 3 s antes del botón.
+            ContinueButton(
+              delayMs: 3500,
+              onTap: () =>
+                  widget.controller.advance(AdventureStage.emotionalMessage),
+            ),
+          ],
         );
     }
   }

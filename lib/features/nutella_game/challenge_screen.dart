@@ -149,7 +149,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('💡', style: TextStyle(fontSize: context.s(150))),
-              const BigPop('💡 ¡YA SÉ!', size: 80),
+              const BigPop('¡YA SÉ!', size: 80),
             ],
           ),
         ),

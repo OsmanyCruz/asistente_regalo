@@ -21,6 +21,7 @@ import 'screens/hug_mission_screen.dart';
 import 'screens/impossible_mission_screen.dart';
 import 'screens/kiss_mission_screen.dart';
 import 'screens/rps_mission_screen.dart';
+import 'widgets/mission_continue.dart';
 import 'widgets/mission_map.dart';
 import 'widgets/mission_scene.dart';
 
@@ -42,6 +43,7 @@ class _FamilyMissionsScreenState extends State<FamilyMissionsScreen> {
   bool _advanced = false;
   bool _briefing = true;
   bool _briefReady = false;
+  bool _allDoneReady = false;
   final List<Timer> _timers = [];
 
   @override
@@ -136,11 +138,13 @@ class _FamilyMissionsScreenState extends State<FamilyMissionsScreen> {
     a.sfx(Sfx.confetti);
     _after(2500, () => setState(() => _banner = M.allDone[0]));
     _after(5500, () => setState(() => _banner = M.allDone[1]));
-    _after(8800, () {
-      if (_advanced) return;
-      _advanced = true;
-      widget.controller.advance(AdventureStage.familyMissions);
-    });
+    _after(7000, () => setState(() => _allDoneReady = true));
+  }
+
+  void _goFinalRadar() {
+    if (_advanced) return;
+    _advanced = true;
+    widget.controller.advance(AdventureStage.familyMissions);
   }
 
   Widget _mission(int i) {
@@ -164,7 +168,6 @@ class _FamilyMissionsScreenState extends State<FamilyMissionsScreen> {
           child: Narrator(
             key: const ValueKey('briefing'),
             lines: M.briefing,
-            merge: false,
             size: 40,
             onDone: () => setState(() => _briefReady = true),
           ),
@@ -197,11 +200,21 @@ class _FamilyMissionsScreenState extends State<FamilyMissionsScreen> {
     return MissionScene(
       child: ListenableBuilder(
         listenable: _missions,
-        builder: (context, _) => MissionMap(
-          controller: _missions,
-          onOpen: _openMission,
-          banner: _banner,
-          celebrate: _celebrate,
+        builder: (context, _) => Stack(
+          fit: StackFit.expand,
+          children: [
+            MissionMap(
+              controller: _missions,
+              onOpen: _openMission,
+              banner: _banner,
+              celebrate: _celebrate,
+            ),
+            if (_allDoneReady)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: ContinueButton(delayMs: 0, onTap: _goFinalRadar),
+              ),
+          ],
         ),
       ),
     );

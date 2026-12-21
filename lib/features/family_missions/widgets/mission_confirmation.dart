@@ -14,6 +14,7 @@ import '../../lie_detector/finger_scan.dart';
 import '../config/family_missions_config.dart';
 import '../config/family_missions_strings.dart';
 import 'mission_celebration.dart';
+import 'mission_continue.dart';
 
 enum _P { lead, scan, analysis, success }
 
@@ -65,7 +66,6 @@ class _MissionConfirmationState extends State<MissionConfirmation> {
     super.initState();
     if (_p == _P.lead) {
       AudioService.instance.sfx(Sfx.bounce);
-      _after(1500, () => setState(() => _p = _P.scan));
     }
   }
 
@@ -110,9 +110,6 @@ class _MissionConfirmationState extends State<MissionConfirmation> {
     a.sfx(Sfx.victory, volume: 0.8);
     a.sfx(Sfx.confetti, volume: 0.6);
     setState(() => _p = _P.success);
-    if (widget.successLines.isEmpty && widget.successBig == null) {
-      _after(2200, _finish);
-    }
   }
 
   void _finish() {
@@ -125,8 +122,18 @@ class _MissionConfirmationState extends State<MissionConfirmation> {
   Widget build(BuildContext context) {
     switch (_p) {
       case _P.lead:
-        return Center(
-          child: BigPop(widget.lead!, size: 90, color: AppColors.gold),
+        return Column(
+          children: [
+            Expanded(
+              child: Center(
+                child: BigPop(widget.lead!, size: 90, color: AppColors.gold),
+              ),
+            ),
+            ContinueButton(
+              delayMs: 1000,
+              onTap: () => setState(() => _p = _P.scan),
+            ),
+          ],
         );
       case _P.scan:
         return FingerScanner(
@@ -188,9 +195,12 @@ class _MissionConfirmationState extends State<MissionConfirmation> {
                       key: const ValueKey('conf-success'),
                       lines: widget.successLines,
                       size: 36,
-                      onDone: () => _after(2200, _finish),
+                      holdAtEnd: true,
+                      onDone: _finish,
                     ),
-                  ),
+                  )
+                else
+                  ContinueButton(delayMs: 1800, onTap: _finish),
               ],
             ),
           ],

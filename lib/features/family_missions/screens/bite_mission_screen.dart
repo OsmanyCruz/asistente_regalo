@@ -44,16 +44,13 @@ class _BiteMissionScreenState extends State<BiteMissionScreen> {
         child: Narrator(
           key: const ValueKey('bite-spy'),
           lines: M.m4Spy,
-          merge: false,
+          holdAtEnd: true,
           size: 42,
           onLine: (_) => AudioService.instance.sfx(Sfx.select, volume: 0.3),
           onDone: () {
-            Future<void>.delayed(const Duration(milliseconds: 1400), () {
-              if (mounted) {
-                AudioService.instance.sfx(Sfx.heartbeat, volume: 0.8);
-                setState(() => _p = _B.big);
-              }
-            });
+            if (!mounted) return;
+            AudioService.instance.sfx(Sfx.heartbeat, volume: 0.8);
+            setState(() => _p = _B.big);
           },
         ),
       ),
@@ -122,7 +119,6 @@ class _BiteMissionScreenState extends State<BiteMissionScreen> {
     final body = switch (_p) {
       _B.intro => MissionPresentation(
         lines: M.m4Lines,
-        merge: false,
         button: M.m4Button,
         buttonColor: AppColors.magic,
         labelColor: AppColors.red,

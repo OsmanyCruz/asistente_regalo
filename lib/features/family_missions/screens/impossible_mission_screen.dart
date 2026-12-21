@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../widgets/mission_continue.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../../core/art/art.dart';
@@ -95,9 +97,8 @@ class _ImpossibleMissionScreenState extends State<ImpossibleMissionScreen> {
       case ImpossiblePhase.imagination:
         a.sfx(Sfx.heartbeat);
         _after(1500, () => a.sfx(Sfx.counter));
-        _after(3800, () => _go(ImpossiblePhase.last));
       case ImpossiblePhase.last:
-        _after(2600, () => _go(ImpossiblePhase.countdown));
+        break;
       case ImpossiblePhase.reveal:
         a.duck(0.2);
         _ducked = true;
@@ -128,11 +129,12 @@ class _ImpossibleMissionScreenState extends State<ImpossibleMissionScreen> {
     List<String> lines, {
     required VoidCallback onDone,
     double size = 40,
+    bool hold = true,
     ValueChanged<int>? onLine,
   }) => Narrator(
     key: ValueKey('${_p.name}-${lines.first}'),
     lines: lines,
-    merge: false,
+    holdAtEnd: hold,
     size: size,
     onLine: onLine,
     onDone: onDone,
@@ -161,6 +163,7 @@ class _ImpossibleMissionScreenState extends State<ImpossibleMissionScreen> {
         child: _text(
           lines,
           onLine: onLine,
+          hold: false,
           onDone: () => setState(() => _ready = true),
         ),
       ),
@@ -240,26 +243,44 @@ class _ImpossibleMissionScreenState extends State<ImpossibleMissionScreen> {
       ImpossiblePhase.suspense => _text(
         M.m6Suspense,
         onLine: (_) => AudioService.instance.sfx(Sfx.heartbeat, volume: 0.6),
-        onDone: () => _after(1500, () => _go(ImpossiblePhase.imagination)),
+        onDone: () => _go(ImpossiblePhase.imagination),
       ),
-      ImpossiblePhase.imagination => Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: BigPop(M.m6Imagination, size: 100),
-        ),
-      ),
-      ImpossiblePhase.last => Center(
-        child: Text(
-          M.m6Last,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontFamily: 'Fredoka',
-            fontSize: 54,
-            fontWeight: FontWeight.w700,
-            color: AppColors.warmWhite,
-            decoration: TextDecoration.none,
+      ImpossiblePhase.imagination => Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: BigPop(M.m6Imagination, size: 100),
+              ),
+            ),
           ),
-        ),
+          ContinueButton(delayMs: 2000, onTap: () => _go(ImpossiblePhase.last)),
+        ],
+      ),
+      ImpossiblePhase.last => Column(
+        children: [
+          Expanded(
+            child: Center(
+              child: Text(
+                M.m6Last,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontFamily: 'Fredoka',
+                  fontSize: 54,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.warmWhite,
+                  decoration: TextDecoration.none,
+                ),
+              ),
+            ),
+          ),
+          ContinueButton(
+            delayMs: 1500,
+            label: M.goButton,
+            onTap: () => _go(ImpossiblePhase.countdown),
+          ),
+        ],
       ),
       ImpossiblePhase.countdown => MissionCountdown(
         key: const ValueKey('m6count'),
@@ -271,7 +292,7 @@ class _ImpossibleMissionScreenState extends State<ImpossibleMissionScreen> {
       ImpossiblePhase.reveal => _reveal(),
       ImpossiblePhase.shock => _text(
         M.m6Shock,
-        onDone: () => _after(500, () => _go(ImpossiblePhase.analysis)),
+        onDone: () => _go(ImpossiblePhase.analysis),
       ),
       ImpossiblePhase.analysis => HairAnalysisScreen(
         onDone: () => _go(ImpossiblePhase.after),
@@ -333,11 +354,6 @@ class _PerfectHairState extends State<_PerfectHair> {
       setState(() => _perfect = true);
     });
     _after(t + 1500, () => setState(() => _joke = true));
-    _after(t + 4200, () {
-      if (_done) return;
-      _done = true;
-      widget.onComplete();
-    });
   }
 
   void _after(int ms, VoidCallback f) => _timers.add(
@@ -386,7 +402,7 @@ class _PerfectHairState extends State<_PerfectHair> {
                   child: BigPop(M.m6Perfect, size: 80),
                 ),
               ),
-            if (_joke)
+            if (_joke) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 20),
                 child: Text(
@@ -401,6 +417,15 @@ class _PerfectHairState extends State<_PerfectHair> {
                   ),
                 ),
               ),
+              ContinueButton(
+                delayMs: 1500,
+                onTap: () {
+                  if (_done) return;
+                  _done = true;
+                  widget.onComplete();
+                },
+              ),
+            ],
           ],
         ),
       ),

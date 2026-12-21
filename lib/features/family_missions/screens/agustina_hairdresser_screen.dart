@@ -196,7 +196,6 @@ class _AgustinaHairdresserScreenState extends State<AgustinaHairdresserScreen> {
                   ? Narrator(
                       key: const ValueKey('salon'),
                       lines: M.salonLines,
-                      merge: false,
                       size: 34,
                       onDone: () => setState(() => _ready = true),
                     )

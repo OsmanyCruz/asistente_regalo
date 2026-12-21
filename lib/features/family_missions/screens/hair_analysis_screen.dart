@@ -13,6 +13,7 @@ import '../../../core/widgets/common_widgets.dart';
 import '../../finale/animated_radar.dart';
 import '../config/family_missions_strings.dart';
 import '../widgets/mission_avatar.dart';
+import '../widgets/mission_continue.dart';
 
 /// Falso análisis capilar (rama «¡PERO SI ES CALVO!»): radar, lupa, líneas de
 /// escaneo y barra de progreso. Termina en «ERROR 404». No usa la cámara.
@@ -32,6 +33,7 @@ class _HairAnalysisScreenState extends State<HairAnalysisScreen>
   )..repeat();
   int _step = 0;
   bool _error = false;
+  bool _ready = false;
   final List<Timer> _timers = [];
 
   @override
@@ -48,7 +50,10 @@ class _HairAnalysisScreenState extends State<HairAnalysisScreen>
       AudioService.instance.sfx(Sfx.alert);
       setState(() => _error = true);
     });
-    _after(1700 * M.m6Search.length + 2600, widget.onDone);
+    _after(
+      1700 * M.m6Search.length + 1800,
+      () => setState(() => _ready = true),
+    );
   }
 
   void _after(int ms, VoidCallback f) => _timers.add(
@@ -135,18 +140,21 @@ class _HairAnalysisScreenState extends State<HairAnalysisScreen>
                 ),
         ),
         SizedBox(height: context.s(16)),
-        SizedBox(
-          width: context.s(420),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: context.s(18),
-              backgroundColor: Colors.black45,
-              color: _error ? AppColors.red : AppColors.green,
+        if (_ready)
+          ContinueButton(onTap: widget.onDone, delayMs: 0)
+        else
+          SizedBox(
+            width: context.s(420),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: context.s(18),
+                backgroundColor: Colors.black45,
+                color: _error ? AppColors.red : AppColors.green,
+              ),
             ),
           ),
-        ),
       ],
     );
     return Center(

@@ -283,7 +283,6 @@ class _RpsMissionScreenState extends State<RpsMissionScreen> {
         child: Narrator(
           key: const ValueKey('rps-won'),
           lines: M.championLines,
-          merge: false,
           size: 38,
           onDone: () => setState(() => _winReady = true),
         ),
@@ -311,7 +310,6 @@ class _RpsMissionScreenState extends State<RpsMissionScreen> {
       _R.lines => Narrator(
         key: const ValueKey('rps-lines'),
         lines: M.m5Lines,
-        merge: false,
         size: 40,
         holdAtEnd: true,
         onLine: (i) =>
@@ -407,7 +405,6 @@ class _NarrateThenState extends State<_NarrateThen> {
         child: Narrator(
           key: ValueKey(widget.lines.first),
           lines: widget.lines,
-          merge: false,
           size: 40,
           onDone: () => setState(() => _ready = true),
         ),

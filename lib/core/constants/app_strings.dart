@@ -109,10 +109,9 @@ class S {
     '¡Espera un momento! 🤔',
     'Acabo de darme cuenta de algo…',
     'Tu mamá también habría elegido todas las fotos de Osmany.',
-    '¡Si es que es demasiado guapo! 😂',
     'Así que todavía no estoy seguro de que seas Agustina.',
   ];
-  static const challengeFunnyWord = 'guapo';
+  static const challengeFunnyWord = 'Osmany';
   static const challengeIdea = '💡 ¡YA SÉ!';
   static const challengeHint = [
     'Hay algo que Agustina hace muchísimo mejor que su mamá…',

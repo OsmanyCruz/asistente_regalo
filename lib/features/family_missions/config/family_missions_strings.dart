@@ -32,6 +32,9 @@ class M {
   ];
   static const accept = '🎄 ¡ACEPTO EL DESAFÍO!';
 
+  static const next = '➜ SEGUIR';
+  static const goButton = '¡VAMOS! ➜';
+
   // ---------------- Aviso antes de empezar ----------------
   static const briefing = [
     'Antes de empezar, una regla importante: 📋',

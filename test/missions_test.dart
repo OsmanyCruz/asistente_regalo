@@ -16,6 +16,12 @@ Future<void> _tapNarr(WidgetTester t, bool Function() until, int max) async {
     await t.pump(const Duration(milliseconds: 300));
     final n = find.byType(Narrator);
     if (n.evaluate().isNotEmpty) await t.tap(n.first, warnIfMissed: false);
+    for (final label in [M.next, M.goButton]) {
+      final b = find.text(label);
+      if (b.evaluate().isNotEmpty && !until()) {
+        await t.tap(b.first, warnIfMissed: false);
+      }
+    }
   }
 }
 
@@ -119,9 +125,12 @@ void main() {
         await t.pump(const Duration(milliseconds: 500));
       }
       expect(find.text(M.distanceFinal), findsOneWidget);
-      for (var i = 0; i < 12; i++) {
+      for (var i = 0; i < 24; i++) {
         await t.pump(const Duration(milliseconds: 500));
       }
+      expect(c.stage, AdventureStage.finalLocation, reason: 'no avanza solo');
+      await t.tap(find.text(M.next));
+      await t.pump(const Duration(milliseconds: 300));
       expect(c.stage, AdventureStage.emotionalMessage);
       await _end(t);
     });
@@ -170,9 +179,12 @@ void main() {
     await t.pumpWidget(MaterialApp(home: FamilyMissionsScreen(controller: c)));
     await t.pump(const Duration(seconds: 1));
     expect(find.text(M.progress(6)), findsOneWidget);
-    for (var i = 0; i < 30; i++) {
+    for (var i = 0; i < 40; i++) {
       await t.pump(const Duration(milliseconds: 500));
     }
+    expect(c.stage, AdventureStage.familyMissions, reason: 'no avanza solo');
+    await t.tap(find.text(M.next));
+    await t.pump(const Duration(milliseconds: 300));
     expect(c.stage, AdventureStage.finalLocation);
     await _end(t);
   });
@@ -318,7 +330,10 @@ void main() {
     await t.pumpWidget(MaterialApp(home: FinaleScreen(controller: c)));
     await _tapNarr(t, () => find.text(M.loveYou).evaluate().isNotEmpty, 200);
     expect(find.text(M.loveYou), findsOneWidget);
-    await t.pump(const Duration(seconds: 5));
+    await t.pump(const Duration(seconds: 6));
+    expect(c.stage, AdventureStage.emotionalMessage, reason: 'no avanza solo');
+    await t.tap(find.text(M.next));
+    await t.pump(const Duration(milliseconds: 300));
     expect(c.stage, AdventureStage.christmasEnding);
     await _end(t);
   });
