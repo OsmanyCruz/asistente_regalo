@@ -63,10 +63,10 @@ class M {
 
   // ---------------- Misión 1: papá ----------------
   static const m1Label = '💋 MISIÓN 1';
-  static const m1Title = 'UN BESITO PARA PAPÁ';
+  static const m1Title = 'UN BESITO PARA EL PAPÁ';
   static const m1Lines = [
     '¡Comencemos con algo facilito!',
-    'Busca a tu papá y dale un beso enorme en la mejilla.',
+    'Busca al papá y dale un beso enorme en la mejilla.',
     '¡De esos que suenan MUAAAAAC!',
   ];
   static const m1Prompt =
@@ -74,7 +74,7 @@ class M {
   static const m1Scan = 'Comprobando nivel de cariño…';
   static const m1Done = '✅ ¡BESITO CONFIRMADO!';
   static const m1Success = [
-    'Papá acaba de recibir su primer regalo de Navidad. ❤️',
+    'El papá acaba de recibir su primer regalo de Navidad. ❤️',
   ];
 
   // ---------------- Misión 2: Lela ----------------
