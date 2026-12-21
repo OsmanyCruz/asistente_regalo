@@ -284,14 +284,19 @@ class AudioService {
     if (_off || muted.value || sfxBlocked) return;
     try {
       if (_pool.isEmpty) {
-        for (var i = 0; i < 6; i++) {
+        for (var i = 0; i < 12; i++) {
           final p = AudioPlayer();
           await p.setPlayerMode(PlayerMode.lowLatency);
           _pool.add(p);
         }
       }
-      final p = _pool[_poolIdx++ % _pool.length];
-      await p.stop();
+      // Un reproductor libre: así un sonido largo (éxito, victoria) no lo
+      // corta otro efecto que llegue justo después.
+      final p = _pool.firstWhere(
+        (x) => x.state != PlayerState.playing,
+        orElse: () => _pool[_poolIdx++ % _pool.length],
+      );
+      if (p.state == PlayerState.playing) await p.stop();
       await p.play(
         AssetSource(s.source),
         volume: (sfxVolume * volume).clamp(0, 1).toDouble(),
