@@ -20,7 +20,7 @@ class S {
     'Uy, casi. 😂',
     'Tienes que ser más rápida.',
     '¿Y si mejor se lo damos a tu mamá? 🤔',
-    'JAJAJAJA, me estoy entreteniendo mucho.',
+    'JAJAJAJA, ¡qué rápido soy! 😎',
     '¡Vale, vale! Esta vez te dejo. 😄',
   ];
 
@@ -46,8 +46,8 @@ class S {
   ];
 
   static const giftWin = [
-    '¡POR FIN! 🙄',
-    'Pensé que íbamos a estar aquí hasta el próximo año.',
+    '¡POR FIN! 😅',
+    '¡Lo conseguiste! Me costó, pero bien jugado.',
     'Bueno, entonces el regalo es para ti…',
     'Pero eso no significa que te lo vaya a entregar tan fácilmente. 😈',
   ];
