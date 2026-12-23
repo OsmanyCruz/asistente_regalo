@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../platform/desktop.dart';
+
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 
@@ -121,7 +123,9 @@ class _NarratorState extends State<Narrator> with TickerProviderStateMixin {
   late List<String> _lines = _build();
 
   List<String> _build() =>
-      widget.merge ? Narrator.mergeLines(widget.lines) : widget.lines;
+      (widget.merge ? Narrator.mergeLines(widget.lines) : widget.lines)
+          .map(forDevice)
+          .toList();
 
   @override
   void initState() {

@@ -10,10 +10,12 @@ import '../../core/art/art.dart';
 import '../../core/constants/app_assets.dart';
 import '../../core/constants/app_config.dart';
 import '../../core/constants/app_strings.dart';
+import '../../core/platform/desktop.dart';
 import '../../core/services/audio_service.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/theme/responsive.dart';
+import '../../core/widgets/animated_button.dart';
 import '../../core/widgets/animated_dialogue.dart';
 import '../../core/widgets/effects.dart';
 import '../debug/dev_hooks.dart';
@@ -23,6 +25,8 @@ typedef ScanMessages = List<(double, String)>;
 
 /// Escáner de huella ficticio y reutilizable (Agustina y mamá).
 /// Solo avanza mientras haya un dedo apoyado; no usa biometría real.
+/// En computador es un «escáner de mirada» (también ficticio, sin cámara):
+/// se pulsa un botón y avanza mientras se mira un ojo que sigue al ratón.
 class FingerScanner extends StatefulWidget {
   const FingerScanner({
     super.key,
@@ -75,7 +79,13 @@ class FingerScannerState extends State<FingerScanner>
   bool _patienceSfx = false;
   int _hapticStep = 0;
 
-  bool get holding => _pointers.isNotEmpty && !_complete;
+  /// En computador: la persona ya dijo que está mirando.
+  bool _looking = false;
+
+  /// Hacia dónde mira el ojo (-1…1), según el ratón.
+  Offset gaze = Offset.zero;
+
+  bool get holding => (_looking || _pointers.isNotEmpty) && !_complete;
   bool get completed => _complete;
 
   @override
@@ -106,8 +116,9 @@ class FingerScannerState extends State<FingerScanner>
     final dt = ((e - _last).inMicroseconds / 1e6).clamp(0.0, 0.1);
     _last = e;
     if (AppPause.paused) {
-      if (_pointers.isNotEmpty) {
+      if (_pointers.isNotEmpty || _looking) {
         _pointers.clear();
+        _looking = false;
         AudioService.instance.stopLoop();
       }
       return;
@@ -137,6 +148,7 @@ class FingerScannerState extends State<FingerScanner>
   void _finish() {
     _complete = true;
     _pointers.clear();
+    _looking = false;
     AudioService.instance.stopLoop();
     AudioService.instance.sfx(Sfx.correct);
     AudioService.instance.sfx(Sfx.magic, volume: 0.7);
@@ -148,7 +160,15 @@ class FingerScannerState extends State<FingerScanner>
     });
   }
 
+  void _look() {
+    if (_complete || _looking) return;
+    _looking = true;
+    AudioService.instance.startLoop(Sfx.scanner, volume: 0.7);
+    setState(() {});
+  }
+
   void _down(PointerDownEvent e) {
+    if (isDesktop) return _look();
     if (_complete) return;
     final first = _pointers.isEmpty;
     _pointers.add(e.pointer);
@@ -169,12 +189,16 @@ class FingerScannerState extends State<FingerScanner>
 
   String get _message {
     if (_complete) return widget.doneText;
-    if (!holding && progress > 0) return widget.lifted.join('\n');
-    if (progress <= 0 && !holding) return widget.instruction;
-    for (final (limit, text) in widget.messages) {
-      if (progress < limit) return text;
+    if (!holding && progress > 0) {
+      return isDesktop
+          ? 'Sigue mirando: pulsa el botón otra vez. 👀'
+          : widget.lifted.join('\n');
     }
-    return widget.messages.last.$2;
+    if (progress <= 0 && !holding) return forDevice(widget.instruction);
+    for (final (limit, text) in widget.messages) {
+      if (progress < limit) return forDevice(text);
+    }
+    return forDevice(widget.messages.last.$2);
   }
 
   Color get _accent => _complete ? AppColors.green : widget.color;
@@ -236,6 +260,7 @@ class FingerScannerState extends State<FingerScanner>
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: progress.clamp(0.02, 1),
+              heightFactor: 1,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(colors: [_accent, AppColors.green]),
@@ -276,8 +301,9 @@ class FingerScannerState extends State<FingerScanner>
           ),
           second: LayoutBuilder(
             builder: (context, box) {
-              final side = math.min(box.maxWidth, box.maxHeight);
-              return Center(
+              final buttonHeight = isDesktop ? context.s(110) : 0.0;
+              final side = math.min(box.maxWidth, box.maxHeight - buttonHeight);
+              final scanner = Center(
                 child: Listener(
                   behavior: HitTestBehavior.opaque,
                   onPointerDown: _down,
@@ -311,6 +337,34 @@ class FingerScannerState extends State<FingerScanner>
                       ],
                     ),
                   ),
+                ),
+              );
+              if (!isDesktop) return scanner;
+              return MouseRegion(
+                onHover: (e) {
+                  gaze = Offset(
+                    (e.localPosition.dx / box.maxWidth * 2 - 1).clamp(-1, 1),
+                    (e.localPosition.dy / box.maxHeight * 2 - 1).clamp(-1, 1),
+                  );
+                },
+                child: Column(
+                  children: [
+                    Expanded(child: scanner),
+                    SizedBox(
+                      height: buttonHeight,
+                      child: _looking || _complete
+                          ? null
+                          : Center(
+                              child: BounceButton(
+                                label: '👀 ¡ESTOY MIRANDO!',
+                                color: AppColors.green,
+                                fontSize: 28,
+                                minWidth: 320,
+                                onTap: _look,
+                              ),
+                            ),
+                    ),
+                  ],
                 ),
               );
             },
@@ -403,8 +457,9 @@ class _ScanPainter extends CustomPainter {
         ..strokeWidth = 10
         ..color = AppColors.gold,
     );
+    if (!done && isDesktop) _paintEye(canvas, c, R, base, active, t);
     // huella: tenue + iluminada por progreso (de abajo hacia arriba)
-    if (!done) {
+    if (!done && !isDesktop) {
       final fp = Rect.fromCenter(center: c, width: R * 0.95, height: R * 0.95);
       canvas.saveLayer(
         fp.inflate(8),
@@ -465,6 +520,57 @@ class _ScanPainter extends CustomPainter {
           ..color = AppColors.gold.withValues(alpha: 0.7 * (1 - p)),
       );
     }
+  }
+
+  /// Ojo que sigue al ratón: el iris se «llena» con el progreso.
+  void _paintEye(
+    Canvas canvas,
+    Offset c,
+    double R,
+    Color base,
+    bool active,
+    double t,
+  ) {
+    final w = R * 0.5, h = R * 0.3;
+    final eye = Path()
+      ..moveTo(c.dx - w, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy - h * 2, c.dx + w, c.dy)
+      ..quadraticBezierTo(c.dx, c.dy + h * 2, c.dx - w, c.dy)
+      ..close();
+    canvas.drawPath(eye, Paint()..color = Colors.white);
+    canvas.save();
+    canvas.clipPath(eye);
+    final ic = c + Offset(s.gaze.dx * w * 0.3, s.gaze.dy * h * 0.25);
+    final ir = h * 0.82;
+    canvas.drawCircle(ic, ir, Paint()..color = const Color(0xFF172750));
+    canvas.drawCircle(
+      ic,
+      ir * (0.35 + 0.65 * s.progress),
+      Paint()..color = base,
+    );
+    canvas.drawCircle(ic, ir * 0.38, Paint()..color = const Color(0xFF071533));
+    canvas.drawCircle(
+      ic + Offset(ir * 0.28, -ir * 0.3),
+      ir * 0.16,
+      Paint()..color = Colors.white,
+    );
+    if (active) {
+      final x = c.dx + math.sin(t * 4) * w;
+      canvas.drawRect(
+        Rect.fromLTRB(x - 3, c.dy - h * 1.2, x + 3, c.dy + h * 1.2),
+        Paint()
+          ..color = base
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      );
+    }
+    canvas.restore();
+    canvas.drawPath(
+      eye,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 5
+        ..color = base,
+    );
   }
 
   @override
